@@ -11,7 +11,7 @@ import {
 } from './stories'
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
-const FORBIDDEN = [/\bLIVE\b/, /\bweekly\b/i, /\bseasons?\b/i]
+const FORBIDDEN = [/\bLIVE\b/, /\bweekly\b/i, /\bseasons?\b/i, /\bfictional\b/i]
 
 function collectStrings(value: unknown, bucket: string[] = []): string[] {
   if (typeof value === 'string') {
@@ -41,7 +41,7 @@ describe('Yaad Court stories content', () => {
     )
   })
 
-  it('keeps story copy free of LIVE, weekly, and season wording', () => {
+  it('keeps story copy free of LIVE, weekly, season, and fictional wording', () => {
     const corpus = collectStrings(STORIES).join('\n')
     for (const pattern of FORBIDDEN) {
       expect(corpus).not.toMatch(pattern)

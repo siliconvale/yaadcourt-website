@@ -18,7 +18,7 @@ import {
   normalizePath,
 } from '../lib/routing'
 
-const FORBIDDEN = [/\bLIVE\b/, /\bweekly\b/i, /\bseasons?\b/i]
+const FORBIDDEN = [/\bLIVE\b/, /\bweekly\b/i, /\bseasons?\b/i, /\bfictional\b/i]
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
 const SOURCE_ROOTS = [
   'src',
@@ -26,6 +26,7 @@ const SOURCE_ROOTS = [
   'public/_redirects',
   'README.md',
   'STORIES_GUIDE.md',
+  'BRIEF.md',
   'scripts',
 ]
 
@@ -61,14 +62,14 @@ function walkSourceFiles(dir: string, files: string[] = []): string[] {
 }
 
 describe('Yaad Court verified content integrity', () => {
-  it('keeps show copy free of LIVE, weekly, and season wording', () => {
+  it('keeps show copy free of LIVE, weekly, season, and fictional wording', () => {
     const corpus = collectStrings({ SHOW, VIDEOS, DOCKET, CAST, SOCIALS }).join('\n')
     for (const pattern of FORBIDDEN) {
       expect(corpus).not.toMatch(pattern)
     }
   })
 
-  it('removes Season wording from shipped source files', () => {
+  it('removes Season and fictional wording from shipped source files', () => {
     const roots = SOURCE_ROOTS.map((path) => resolve(process.cwd(), path))
     const files = roots.flatMap((root) => {
       try {
@@ -80,12 +81,16 @@ describe('Yaad Court verified content integrity', () => {
       }
     })
 
-    const hits: string[] = []
+    const seasonHits: string[] = []
+    const fictionalHits: string[] = []
     for (const file of files) {
       const text = readFileSync(file, 'utf-8')
-      if (/\bseasons?\b/i.test(text)) hits.push(file.replace(process.cwd() + '/', ''))
+      const rel = file.replace(process.cwd() + '/', '')
+      if (/\bseasons?\b/i.test(text)) seasonHits.push(rel)
+      if (/\bfictional\b/i.test(text)) fictionalHits.push(rel)
     }
-    expect(hits).toEqual([])
+    expect(seasonHits).toEqual([])
+    expect(fictionalHits).toEqual([])
   })
 
   it('uses the owner-approved hero editorial copy', () => {

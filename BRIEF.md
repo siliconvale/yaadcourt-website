@@ -17,7 +17,7 @@ Compiled Sat 26 Dec 2026, ~12:40 PM Jamaica time. Every item below was read from
 - Instagram / Facebook bio: "Fiery debates that settle issues that divide Jamaica. Both sides heard. Non-partisan. You decide." (same line appears on the social brand pack banner art)
 - TikTok bio: "Where Jamaica's real stories go on trial. Balanced & non-partisan. You decide."
 - Banner art line: "Fiery debates that settle issues that divide Jamaica." / "Both sides heard. Non-partisan. You decide."
-- Concept: an AI-produced YouTube debate show. Fictional recurring Jamaican characters argue a real, current Jamaican public dispute in a backyard ("yaad") courtroom. Facts appear as sourced Exhibits. The judge weighs the arguments and hands the verdict to viewers ("You decide").
+- Concept: an AI-produced YouTube debate show. Recurring Jamaican characters argue a real, current Jamaican public dispute in a backyard ("yaad") courtroom. Facts appear as sourced Exhibits. The judge weighs the arguments and hands the verdict to viewers ("You decide").
 - Format: 16:9, 1080p. Full episodes run about 9 to 21 minutes. Vertical Shorts are cut from the masters. Standing cadence: full episodes **Sundays and Thursdays at 6:00 PM** Jamaica time.
 - Credits (end-roll drafts v7/v8, not yet approved): "a Silicon Vale Production", "Sheridan, WY, USA", Executive Producer **Desmond Campbell** last. Owner/Executive Producer: Desmond Campbell, Silicon Vale LLC.
 - Disclaimer used in episode descriptions: "Yaad Court is balanced, non-partisan commentary on matters of public debate. The views argued by the debaters are positions in the debate, not the views of Yaad Court. The final verdict belongs to you."
@@ -30,7 +30,7 @@ Compiled Sat 26 Dec 2026, ~12:40 PM Jamaica time. Every item below was read from
 - Design rules from the owner: modern, rich, borderless TV graphics (no bordered boxes); large mobile-readable text, no fine print; frosted-glass broadcast lower thirds; no "LIVE" indicator; no "weekly" wording; titles state the for-vs-against question.
 - Set: a real Jamaican backyard staged as a courtroom under an LED canopy, judge's bench under the canopy, two facing podiums, a tripod camera, a covered Benz GLE, yard dogs and a tabby cat.
 
-## Cast (fictional characters)
+## Cast
 | Character | Role | Notes from sources | Portrait |
 |---|---|---|---|
 | Judge Barrington Reid | Presiding Judge | "presiding from the bench, under the canopy"; serious | drive/judge_closeup.png |

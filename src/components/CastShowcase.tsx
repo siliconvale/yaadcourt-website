@@ -23,8 +23,8 @@ export function CastShowcase() {
             Cast
           </h2>
           <p className="mt-4 max-w-2xl text-lg text-ink-muted break-words">
-            Fictional recurring characters. Real Jamaican disputes. Select a portrait to open the
-            broadcast dossier.
+            Recurring characters. Real Jamaican disputes. Select a portrait to open the broadcast
+            dossier.
           </p>
         </div>
 

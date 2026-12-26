@@ -77,7 +77,7 @@ export const STORIES: Story[] = [
       },
       {
         type: 'paragraph',
-        text: 'Episode 1 — National Debate on 1.4B Rural School Bus Programme — follows the show’s standing format. Fictional recurring characters argue a real Jamaican public dispute. Facts appear as sourced exhibits. Both sides make their best case under the canopy. The final verdict belongs to viewers.',
+        text: 'Episode 1 — National Debate on 1.4B Rural School Bus Programme — follows the show’s standing format. Recurring characters argue a real Jamaican public dispute. Facts appear as sourced exhibits. Both sides make their best case under the canopy. The final verdict belongs to viewers.',
       },
       {
         type: 'caseBrief',
