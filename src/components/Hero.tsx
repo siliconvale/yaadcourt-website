@@ -35,7 +35,7 @@ export function Hero({ featured, onWatch }: HeroProps) {
 
           <p className="sr-only">{SHOW.title}</p>
 
-          <h1 className="max-w-none font-display text-[clamp(2.1rem,6vw,4.4rem)] uppercase leading-[1.1] text-ink text-balance break-words">
+          <h1 className="max-w-none font-display text-[clamp(2.1rem,6vw,4.4rem)] uppercase leading-[1.12] text-ink text-balance break-words">
             {SHOW.headline}
           </h1>
 
