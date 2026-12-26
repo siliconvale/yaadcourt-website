@@ -1,0 +1,192 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import {
+  CAST,
+  DOCKET,
+  SHOW,
+  SOCIALS,
+  VIDEOS,
+  youtubeEmbedUrl,
+  youtubeWatchUrl,
+} from './content'
+import { isFollowPath, normalizePath } from '../lib/routing'
+
+const FORBIDDEN = [/\bLIVE\b/, /\bweekly\b/i, /\bseasons?\b/i]
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
+const SOURCE_ROOTS = ['src', 'index.html', 'public/_redirects', 'README.md']
+
+function collectStrings(value: unknown, bucket: string[] = []): string[] {
+  if (typeof value === 'string') {
+    bucket.push(value)
+    return bucket
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectStrings(item, bucket)
+    return bucket
+  }
+  if (value && typeof value === 'object') {
+    for (const nested of Object.values(value)) collectStrings(nested, bucket)
+  }
+  return bucket
+}
+
+function walkSourceFiles(dir: string, files: string[] = []): string[] {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = resolve(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules' || entry.name === 'dist') continue
+      walkSourceFiles(full, files)
+      continue
+    }
+    if (/\.(tsx?|jsx?|css|html|md|json)$/.test(entry.name) || entry.name === '_redirects') {
+      if (entry.name.endsWith('.test.ts') || entry.name.endsWith('.spec.ts')) continue
+      files.push(full)
+    }
+  }
+  return files
+}
+
+describe('Yaad Court verified content integrity', () => {
+  it('keeps show copy free of LIVE, weekly, and season wording', () => {
+    const corpus = collectStrings({ SHOW, VIDEOS, DOCKET, CAST, SOCIALS }).join('\n')
+    for (const pattern of FORBIDDEN) {
+      expect(corpus).not.toMatch(pattern)
+    }
+  })
+
+  it('removes Season wording from shipped source files', () => {
+    const roots = SOURCE_ROOTS.map((path) => resolve(process.cwd(), path))
+    const files = roots.flatMap((root) => {
+      try {
+        const stat = readdirSync(root, { withFileTypes: true })
+        void stat
+        return walkSourceFiles(root)
+      } catch {
+        return [root]
+      }
+    })
+
+    const hits: string[] = []
+    for (const file of files) {
+      const text = readFileSync(file, 'utf-8')
+      if (/\bseasons?\b/i.test(text)) hits.push(file.replace(process.cwd() + '/', ''))
+    }
+    expect(hits).toEqual([])
+  })
+
+  it('uses the owner-approved hero editorial copy', () => {
+    expect(SHOW.headline).toBe(
+      'Fiery debates that settle the issues that divide Jamaica.',
+    )
+    expect(SHOW.subhead).toBe(
+      "Jamaica's issues put on trial. Non-partisan. No political agenda. Just facts. You decide.",
+    )
+  })
+
+  it('uses only valid YouTube IDs and nocookie embed URLs', () => {
+    for (const video of VIDEOS) {
+      expect(video.youtubeId).toMatch(YOUTUBE_ID)
+      expect(youtubeEmbedUrl(video.youtubeId)).toBe(
+        `https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&rel=0`,
+      )
+      expect(youtubeWatchUrl(video.youtubeId)).toBe(
+        `https://www.youtube.com/watch?v=${video.youtubeId}`,
+      )
+      expect(video.thumbnail.startsWith('/assets/')).toBe(true)
+    }
+  })
+
+  it('does not invent playable links on the upcoming docket', () => {
+    for (const item of DOCKET) {
+      const blob = JSON.stringify(item)
+      expect(blob).not.toMatch(/youtube/i)
+      expect(blob).not.toMatch(/play/i)
+      expect(item.airs.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('keeps social destinations complete with verified domains', () => {
+    expect(SOCIALS.map((social) => social.id)).toEqual([
+      'youtube',
+      'x',
+      'tiktok',
+      'instagram',
+      'threads',
+      'facebook',
+    ])
+
+    for (const social of SOCIALS) {
+      const url = new URL(social.href)
+      expect([
+        'www.youtube.com',
+        'x.com',
+        'www.tiktok.com',
+        'www.instagram.com',
+        'www.threads.com',
+        'www.facebook.com',
+      ]).toContain(url.hostname)
+      expect(social.handle.length).toBeGreaterThan(0)
+      expect(social.cta.length).toBeGreaterThan(0)
+      expect('description' in social).toBe(false)
+    }
+  })
+
+  it('routes follow and socials paths for the dedicated socials page', () => {
+    expect(normalizePath('/follow')).toBe('/follow')
+    expect(normalizePath('/socials')).toBe('/socials')
+    expect(normalizePath('/follow/')).toBe('/follow')
+    expect(isFollowPath('/follow')).toBe(true)
+    expect(isFollowPath('/socials')).toBe(true)
+    expect(isFollowPath('/')).toBe(false)
+  })
+
+  it('ships Cloudflare Pages SPA fallback redirects', () => {
+    const redirects = readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf-8')
+    expect(redirects).toMatch(/\/\*?\s+\/index\.html\s+200/)
+    expect(redirects).toMatch(/\/socials\s+\/follow\s+301/)
+  })
+
+  it('ships local asset files referenced by content', () => {
+    const assetsDir = resolve(process.cwd(), 'public/assets')
+    const files = new Set(readdirSync(assetsDir))
+
+    for (const video of VIDEOS) {
+      const name = video.thumbnail.replace('/assets/', '')
+      expect(files.has(name)).toBe(true)
+    }
+
+    for (const member of CAST) {
+      const name = member.portrait.replace('/assets/', '')
+      expect(files.has(name)).toBe(true)
+    }
+
+    for (const required of [
+      'logo_v4_gavel.png',
+      'corner_logo_v5_bug.png',
+      'court_wide_5cast_v3.jpg',
+      'set_judge_angle.jpg',
+      'set_floor_angle.jpg',
+    ]) {
+      expect(files.has(required)).toBe(true)
+    }
+  })
+
+  it('features EP 2 as the latest playable episode', () => {
+    const featured = VIDEOS.filter((video) => video.featured)
+    expect(featured).toHaveLength(1)
+    expect(featured[0]?.id).toBe('ep-2')
+    expect(featured[0]?.youtubeId).toBe('ozKXCUQBck4')
+  })
+
+  it('keeps package version and disclaimer locked to the brief', () => {
+    const packageJson = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'package.json'), 'utf-8'),
+    ) as { version: string }
+
+    expect(packageJson.version).toBe('1.0.0')
+    expect(SHOW.disclaimer).toContain('balanced, non-partisan commentary')
+    expect(SHOW.credits).toContain('Desmond Campbell')
+    expect(SHOW.schedule).toBe('Sundays & Thursdays · 6 PM JA')
+  })
+})
