@@ -28,14 +28,20 @@ export interface CastMember {
   portrait: string
 }
 
+export type SocialPlatformId =
+  | 'youtube'
+  | 'x'
+  | 'tiktok'
+  | 'instagram'
+  | 'threads'
+  | 'facebook'
+
 export interface SocialDestination {
-  id: string
+  id: SocialPlatformId
   label: string
   handle: string
   href: string
-  description: string
   cta: string
-  accent: 'gold' | 'emerald' | 'ink'
 }
 
 export const SHOW = {
@@ -60,60 +66,42 @@ export const SOCIALS: SocialDestination[] = [
     label: 'YouTube',
     handle: '@YaadCourt',
     href: 'https://www.youtube.com/@YaadCourt',
-    description:
-      'Full trials, Info Corner briefs, and Shorts — both sides argued, exhibits laid out, verdict left to you.',
     cta: 'Watch on YouTube',
-    accent: 'gold',
   },
   {
     id: 'x',
     label: 'X',
     handle: '@YaadCourt',
     href: 'https://x.com/YaadCourt',
-    description:
-      "Debate clips, polls, and case drops from Jamaica's backyard courtroom — politics, dancehall, and culture on trial.",
     cta: 'Follow on X',
-    accent: 'ink',
   },
   {
     id: 'tiktok',
     label: 'TikTok',
     handle: '@yaadcourt',
     href: 'https://www.tiktok.com/@yaadcourt',
-    description:
-      'Vertical cuts of the hottest arguments — balanced, non-partisan clips built for the timeline.',
     cta: 'Follow on TikTok',
-    accent: 'emerald',
   },
   {
     id: 'instagram',
     label: 'Instagram',
     handle: '@yaadcourttv',
     href: 'https://www.instagram.com/yaadcourttv/',
-    description:
-      'Fiery debate stills, set plates, and case callouts — both sides heard, non-partisan, you decide.',
     cta: 'Follow on Instagram',
-    accent: 'gold',
   },
   {
     id: 'threads',
     label: 'Threads',
     handle: '@yaadcourttv',
     href: 'https://www.threads.com/@yaadcourttv',
-    description:
-      'Short-form case talk and verdict threads continuing the arguments after the gavel drops.',
     cta: 'Follow on Threads',
-    accent: 'ink',
   },
   {
     id: 'facebook',
     label: 'Facebook',
     handle: 'YaadCourt',
     href: 'https://www.facebook.com/YaadCourt/',
-    description:
-      'Shareable debate clips and episode alerts for the yard — fiery issues, both sides heard.',
     cta: 'Follow on Facebook',
-    accent: 'emerald',
   },
 ]
 

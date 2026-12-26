@@ -127,8 +127,8 @@ describe('Yaad Court verified content integrity', () => {
         'www.facebook.com',
       ]).toContain(url.hostname)
       expect(social.handle.length).toBeGreaterThan(0)
-      expect(social.description.length).toBeGreaterThan(20)
       expect(social.cta.length).toBeGreaterThan(0)
+      expect('description' in social).toBe(false)
     }
   })
 
