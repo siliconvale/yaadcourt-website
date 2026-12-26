@@ -97,21 +97,12 @@ describe('CastShowcase mobile carousel', () => {
     expect(screen.getByTestId('desktop-cast-grid')).toBeTruthy()
   })
 
-  it('hides the duplicate dossier portrait on mobile and keeps it for desktop', () => {
+  it('keeps the mobile dossier panel without a duplicate portrait', () => {
     render(<CastShowcase />)
 
     const mobileBio = screen.getByTestId('mobile-cast-bio')
-    const mobilePortraits = within(mobileBio).getAllByTestId('cast-bio-portrait')
-    expect(mobilePortraits.length).toBe(CAST.length)
-    for (const portrait of mobilePortraits) {
-      expect(portrait.className).toContain('hidden')
-      expect(portrait.className).toContain('md:block')
-    }
-
-    const desktop = screen.getByTestId('desktop-cast-grid')
-    const desktopPortrait = within(desktop).getByTestId('cast-bio-portrait')
-    expect(desktopPortrait.className).toContain('hidden')
-    expect(desktopPortrait.className).toContain('md:block')
+    expect(within(mobileBio).queryByTestId('cast-bio-portrait')).toBeNull()
+    expect(within(mobileBio).getAllByTestId('cast-bio-panel').length).toBe(CAST.length)
   })
 
   it('advances the bio with next, previous, and pagination dots', () => {
@@ -137,19 +128,6 @@ describe('CastShowcase mobile carousel', () => {
     expect(within(bio).getByRole('heading', { level: 3 }).textContent).toBe(CAST[2]?.name)
   })
 
-  it('keeps Judge Barrington Reid as a single-line desktop portrait label', () => {
-    render(<CastShowcase />)
-
-    const desktop = screen.getByTestId('desktop-cast-grid')
-    const judgeButton = within(desktop)
-      .getAllByRole('button')
-      .find((button) => button.textContent?.includes('Judge Barrington Reid'))
-
-    expect(judgeButton).toBeTruthy()
-    const name = within(judgeButton as HTMLElement).getByText('Judge Barrington Reid')
-    expect(name.className).toContain('whitespace-nowrap')
-  })
-
   it('scrolls the carousel when jumping to a cast member', () => {
     const scrollTo = vi.fn()
     HTMLElement.prototype.scrollTo = scrollTo
@@ -159,5 +137,39 @@ describe('CastShowcase mobile carousel', () => {
 
     expect(scrollTo).toHaveBeenCalled()
     expect(screen.getByTestId('cast-counter').textContent).toBe(`3 / ${CAST.length}`)
+  })
+})
+
+describe('CastShowcase desktop grid', () => {
+  it('renders each cast bio directly on its card without a bottom dossier box', () => {
+    render(<CastShowcase />)
+
+    const desktop = screen.getByTestId('desktop-cast-grid')
+    expect(within(desktop).queryByTestId('cast-bio-panel')).toBeNull()
+
+    for (const member of CAST) {
+      const card = within(desktop).getByTestId(`desktop-cast-card-${member.id}`)
+      expect(within(card).getByRole('heading', { level: 3 }).textContent).toBe(member.name)
+      expect(within(card).getByTestId(`desktop-cast-bio-${member.id}`).textContent).toBe(
+        member.note,
+      )
+      expect(card.textContent).toContain(member.role)
+    }
+  })
+
+  it('keeps Judge Barrington Reid as a single-line desktop portrait label', () => {
+    render(<CastShowcase />)
+
+    const desktop = screen.getByTestId('desktop-cast-grid')
+    const judgeCard = within(desktop).getByTestId('desktop-cast-card-judge-barrington-reid')
+    const name = within(judgeCard).getByRole('heading', { level: 3 })
+    expect(name.textContent).toBe('Judge Barrington Reid')
+    expect(name.className).toContain('whitespace-nowrap')
+  })
+
+  it('does not tell desktop users to select a portrait for the dossier', () => {
+    render(<CastShowcase />)
+    expect(screen.queryByText(/Select a portrait to open the broadcast dossier/i)).toBeNull()
+    expect(screen.getByText(/every dossier is on the card/i)).toBeTruthy()
   })
 })
