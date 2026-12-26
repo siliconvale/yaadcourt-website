@@ -74,8 +74,8 @@ export function Hero({ featured, onWatch }: HeroProps) {
           className="frost group mt-10 w-full max-w-xl min-w-0 overflow-hidden text-left ring-1 ring-white/10 transition hover:ring-gold/35"
           aria-label={`Open cinema theater for ${featured.title}`}
         >
-          <div className="grid min-w-0 grid-cols-[5.5rem_1fr] sm:grid-cols-[7.5rem_1fr]">
-            <div className="relative overflow-hidden">
+          <div className="grid min-w-0 grid-cols-1 sm:grid-cols-[7.5rem_1fr]">
+            <div className="relative aspect-video overflow-hidden sm:aspect-auto sm:h-full sm:min-h-[5.5rem]">
               <img
                 src={featured.thumbnail}
                 alt=""

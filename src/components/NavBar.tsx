@@ -14,6 +14,17 @@ export function NavBar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  useEffect(() => {
+    if (!open) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
+
   const go = (href: string, kind: 'section' | 'route') => {
     setOpen(false)
     if (kind === 'route') {
@@ -23,12 +34,14 @@ export function NavBar() {
     navigate(homeSectionHref(href))
   }
 
+  const headerSurface = open
+    ? 'bg-studio border-b border-white/8'
+    : scrolled
+      ? 'frost border-b border-white/8'
+      : 'bg-transparent'
+
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 min-w-0 transition-colors duration-300 ${
-        scrolled || open ? 'frost border-b border-white/8' : 'bg-transparent'
-      }`}
-    >
+    <header className={`fixed inset-x-0 top-0 z-50 min-w-0 transition-colors duration-300 ${headerSurface}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <a
           href="/"
@@ -85,7 +98,10 @@ export function NavBar() {
       </div>
 
       {open ? (
-        <div id="mobile-nav" className="border-t border-white/8 px-4 pb-5 pt-2 lg:hidden">
+        <div
+          id="mobile-nav"
+          className="border-t border-white/8 bg-studio px-4 pb-5 pt-2 lg:hidden"
+        >
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
               <a

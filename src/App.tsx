@@ -17,6 +17,7 @@ export default function App() {
   const onFollow = isFollowPath(pathname)
   const featured = getFeaturedVideo()
   const [activeVideo, setActiveVideo] = useState<PlayableVideo | null>(null)
+  const theaterOpen = activeVideo !== null
 
   const openTheater = useCallback((video: PlayableVideo) => {
     setActiveVideo(video)
@@ -34,20 +35,25 @@ export default function App() {
 
   return (
     <div className="min-h-screen min-w-0 overflow-x-clip bg-studio-deep text-ink">
-      <NavBar />
-      <main className="min-w-0 overflow-x-clip">
-        {onFollow ? (
-          <FollowPage />
-        ) : (
-          <>
-            <Hero featured={featured} onWatch={openTheater} />
-            <EpisodeGuide onWatch={openTheater} />
-            <CastShowcase />
-            <Courtroom />
-          </>
-        )}
-        <SiteFooter />
-      </main>
+      <div
+        inert={theaterOpen ? true : undefined}
+        aria-hidden={theaterOpen ? true : undefined}
+      >
+        <NavBar />
+        <main className="min-w-0 overflow-x-clip">
+          {onFollow ? (
+            <FollowPage />
+          ) : (
+            <>
+              <Hero featured={featured} onWatch={openTheater} />
+              <EpisodeGuide onWatch={openTheater} />
+              <CastShowcase />
+              <Courtroom />
+            </>
+          )}
+          <SiteFooter />
+        </main>
+      </div>
       <CinemaModal video={activeVideo} onClose={closeTheater} />
     </div>
   )
