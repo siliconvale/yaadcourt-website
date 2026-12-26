@@ -205,15 +205,19 @@ describe('Yaad Court verified content integrity', () => {
     expect(featured[0]?.youtubeId).toBe('ozKXCUQBck4')
   })
 
-  it('locks EP-approved cast roles for Devon and Andre', () => {
+  it('locks EP-approved cast roles for Devon, Andre, and Kent', () => {
     const devon = CAST.find((member) => member.id === 'devon-clarke')
     const andre = CAST.find((member) => member.id === 'andre-mullings')
+    const kent = CAST.find((member) => member.id === 'mr-kent-blake')
     expect(devon?.role).toBe('Debater · All-Rounder')
     expect(devon?.note.toLowerCase()).toContain('policy')
     expect(devon?.note.toLowerCase()).toContain('culture')
     expect(andre?.role).toBe('Debater · Entertainment')
     expect(andre?.role).not.toMatch(/guest/i)
     expect(andre?.note).not.toMatch(/guest/i)
+    expect(kent?.role).toBe('Cross-Examiner')
+    expect(kent?.role).not.toMatch(/case brief/i)
+    expect(kent?.note).not.toMatch(/case brief/i)
   })
 
   it('keeps package version and disclaimer locked to the brief', () => {

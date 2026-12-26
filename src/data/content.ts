@@ -210,8 +210,8 @@ export const CAST: CastMember[] = [
   {
     id: 'mr-kent-blake',
     name: 'Mr. Kent Blake',
-    role: 'Cross Examiner & Case Brief',
-    note: '"Bringing the receipts" — lays out the sourced public-record exhibits.',
+    role: 'Cross-Examiner',
+    note: 'Cross-examiner bringing the receipts — tests both sides with sourced public-record exhibits.',
     portrait: '/assets/mr_kent_blake.jpg',
   },
   {
