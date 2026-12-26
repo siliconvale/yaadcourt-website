@@ -38,6 +38,7 @@ Compiled Sat 26 Dec 2026, ~12:40 PM Jamaica time. Every item below was read from
 | Devon Clarke | All-Round Debater | covers policy, culture, and national issues across the board; forceful and controversial across Ep 1–2; Ep 2 side "artistic freedom"; returns for Ep 4 | drive/devon_closeup.png |
 | Miss Joy | Cross-Examiner | "the voice of the ground"; speaks Patois, serious | drive/miss_joy_closeup_v3.png |
 | Mr. Kent Blake | Cross-Examiner | "bringing the receipts" | drive/mr_kent_closeup_v3.png |
+| Keisha Brown | Cross-Examiner | Kingston dancehall nightlife regular; parties, dances, travels and tours with artistes; street-level and tour-road perspective | public/assets/keisha_brown_studio.jpg |
 | Andre Mullings | Debater · Entertainment | entertainment debater; early 40s street producer & promoter; look locked "Option A (Studio Boss)" | drive/andre_mullings_closeup_LOCKED.png |
 | Host / announcer | Cold open, lineup, outro | unnamed female host | none found |
 

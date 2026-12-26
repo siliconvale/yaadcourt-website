@@ -225,6 +225,13 @@ describe('Yaad Court verified content integrity', () => {
     expect(kent?.note).not.toMatch(/case brief/i)
     const joy = CAST.find((member) => member.id === 'miss-joy')
     expect(joy?.role).toBe('Cross-Examiner')
+    const keisha = CAST.find((member) => member.id === 'keisha-brown')
+    expect(keisha?.name).toBe('Keisha Brown')
+    expect(keisha?.role).toBe('Cross-Examiner')
+    expect(keisha?.note).toContain('Kingston dancehall nightlife regular')
+    expect(keisha?.note).not.toMatch(/journalist/i)
+    expect(keisha?.note).not.toMatch(/fictional/i)
+    expect(CAST).toHaveLength(7)
   })
 
   it('uses the approved dark-studio solo portraits for every cast member', () => {

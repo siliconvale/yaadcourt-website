@@ -15,7 +15,7 @@ export function Hero({ featured, onWatch }: HeroProps) {
       <div className="absolute inset-0 -z-20 overflow-hidden">
         <img
           src="/assets/cast_studio_group_6cast.jpg"
-          alt="Yaad Court studio portrait of the six-member cast"
+          alt="Yaad Court studio group portrait of the cast"
           className="ambient-drift h-full w-full object-cover object-top"
         />
       </div>

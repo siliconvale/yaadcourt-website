@@ -215,6 +215,13 @@ export const CAST: CastMember[] = [
     portrait: '/assets/mr_kent_blake_studio.jpg',
   },
   {
+    id: 'keisha-brown',
+    name: 'Keisha Brown',
+    role: 'Cross-Examiner',
+    note: 'Kingston dancehall nightlife regular who hits the parties and dances, travels and tours with artistes, and brings firsthand street-level and tour-road perspective to the courtroom.',
+    portrait: '/assets/keisha_brown_studio.jpg',
+  },
+  {
     id: 'andre-mullings',
     name: 'Andre Mullings',
     role: 'Debater · Entertainment',
