@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist/server --emptyOutDir false && node scripts/prerender.mjs && VERIFY_SSG_REQUIRED=1 node scripts/verify-ssg.mjs",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr --emptyOutDir true && node scripts/prerender.mjs && VERIFY_SSG_REQUIRED=1 node scripts/verify-ssg.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",

@@ -1,4 +1,3 @@
-import { useCallback, useState } from 'react'
 import type { Story, StoryExhibit } from '../data/stories'
 import {
   youtubeEmbedUrlQuiet,
@@ -6,10 +5,10 @@ import {
 } from '../data/stories'
 import { youtubeWatchUrl } from '../data/content'
 import { navigate } from '../lib/routing'
-import { ExhibitLightbox } from './ExhibitLightbox'
 
 interface StoryPageProps {
   story: Story
+  onOpenExhibit: (exhibit: StoryExhibit) => void
 }
 
 function formatDate(iso: string): string {
@@ -39,58 +38,54 @@ function InlineMarkdown({ text }: { text: string }) {
   )
 }
 
-export function StoryPage({ story }: StoryPageProps) {
-  const [activeExhibit, setActiveExhibit] = useState<StoryExhibit | null>(null)
-  const closeExhibit = useCallback(() => setActiveExhibit(null), [])
-
+export function StoryPage({ story, onOpenExhibit }: StoryPageProps) {
   return (
-    <>
-      <article className="relative min-w-0 overflow-x-clip bg-studio-deep">
-        <header className="relative isolate min-h-[70svh] overflow-hidden">
-          <div className="absolute inset-0 -z-20">
-            <img
-              src={story.heroImage}
-              alt=""
-              className="h-full w-full object-cover object-top"
-            />
-          </div>
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-studio-deep via-studio-deep/75 to-studio-deep/35" />
-          <div className="absolute inset-0 -z-10 studio-vignette" />
+    <article className="relative min-w-0 overflow-x-clip bg-studio-deep">
+      <header className="relative isolate min-h-[70svh] overflow-hidden">
+        <div className="absolute inset-0 -z-20">
+          <img
+            src={story.heroImage}
+            alt=""
+            className="h-full w-full object-cover object-top"
+          />
+        </div>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-studio-deep via-studio-deep/75 to-studio-deep/35" />
+        <div className="absolute inset-0 -z-10 studio-vignette" />
 
-          <div className="mx-auto flex min-h-[70svh] max-w-4xl flex-col justify-end px-4 pb-12 pt-28 sm:px-6 sm:pb-16 lg:px-8">
-            <p className="font-condensed text-sm font-semibold uppercase tracking-[0.28em] text-gold">
-              {story.episodeNumber > 0
-                ? `Ep. ${story.episodeNumber} · ${story.category}`
-                : story.category}
-            </p>
-            <h1 className="mt-4 font-display text-[clamp(2.2rem,5.5vw,4rem)] uppercase leading-[1.05] text-ink text-balance break-words">
-              {story.title}
-            </h1>
-            <p className="mt-5 max-w-3xl text-lg text-ink-muted break-words sm:text-xl">
-              {story.subtitle}
-            </p>
-            <p className="mt-6 font-condensed text-sm font-semibold uppercase tracking-[0.18em] text-ink-muted">
-              {story.byline} · {formatDate(story.publishedAt)} · {story.readTimeMinutes} min read
-            </p>
-          </div>
-        </header>
-
-        <div className="mx-auto max-w-3xl min-w-0 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <p className="mb-10">
-            <a
-              href="/stories"
-              onClick={(event) => {
-                event.preventDefault()
-                navigate('/stories')
-              }}
-              className="font-condensed text-sm font-semibold uppercase tracking-[0.18em] text-gold transition hover:text-ink"
-            >
-              ← All Stories
-            </a>
+        <div className="mx-auto flex min-h-[70svh] max-w-4xl flex-col justify-end px-4 pb-12 pt-28 sm:px-6 sm:pb-16 lg:px-8">
+          <p className="font-condensed text-sm font-semibold uppercase tracking-[0.28em] text-gold">
+            {story.episodeNumber > 0
+              ? `Ep. ${story.episodeNumber} · ${story.category}`
+              : story.category}
           </p>
+          <h1 className="mt-4 font-display text-[clamp(2.2rem,5.5vw,4rem)] uppercase leading-[1.05] text-ink text-balance break-words">
+            {story.title}
+          </h1>
+          <p className="mt-5 max-w-3xl text-lg text-ink-muted break-words sm:text-xl">
+            {story.subtitle}
+          </p>
+          <p className="mt-6 font-condensed text-sm font-semibold uppercase tracking-[0.18em] text-ink-muted">
+            {story.byline} · {formatDate(story.publishedAt)} · {story.readTimeMinutes} min read
+          </p>
+        </div>
+      </header>
 
-          <div className="space-y-8">
-            {story.blocks.map((block, index) => {
+      <div className="mx-auto max-w-3xl min-w-0 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <p className="mb-10">
+          <a
+            href="/stories"
+            onClick={(event) => {
+              event.preventDefault()
+              navigate('/stories')
+            }}
+            className="font-condensed text-sm font-semibold uppercase tracking-[0.18em] text-gold transition hover:text-ink"
+          >
+            ← All Stories
+          </a>
+        </p>
+
+        <div className="space-y-8">
+          {story.blocks.map((block, index) => {
               if (block.type === 'paragraph') {
                 return (
                   <p
@@ -221,7 +216,7 @@ export function StoryPage({ story }: StoryPageProps) {
                         <button
                           key={exhibit.label}
                           type="button"
-                          onClick={() => setActiveExhibit(exhibit)}
+                          onClick={() => onOpenExhibit(exhibit)}
                           className="group min-w-0 overflow-hidden bg-studio-lift text-left ring-1 ring-white/8 transition hover:ring-gold/40"
                         >
                           <div className="aspect-video overflow-hidden">
@@ -316,14 +311,11 @@ export function StoryPage({ story }: StoryPageProps) {
                 )
               }
 
-              return null
-            })}
-          </div>
+            return null
+          })}
         </div>
-      </article>
-
-      <ExhibitLightbox exhibit={activeExhibit} onClose={closeExhibit} />
-    </>
+      </div>
+    </article>
   )
 }
 

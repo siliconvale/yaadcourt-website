@@ -167,10 +167,10 @@ describe('Yaad Court verified content integrity', () => {
     )
   })
 
-  it('ships Cloudflare Pages SPA fallback redirects', () => {
+  it('ships Cloudflare Pages redirects without a catch-all SPA loop', () => {
     const redirects = readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf-8')
-    expect(redirects).toMatch(/\/\*?\s+\/index\.html\s+200/)
     expect(redirects).toMatch(/\/socials\s+\/follow\s+301/)
+    expect(redirects).not.toMatch(/\/\*\s+\/index\.html\s+200/)
   })
 
   it('ships local asset files referenced by content', () => {
@@ -263,6 +263,8 @@ describe('SSG verification script', () => {
     ) as { scripts: Record<string, string> }
 
     expect(packageJson.scripts.build).toContain('scripts/prerender.mjs')
+    expect(packageJson.scripts.build).toContain('--outDir dist-ssr')
+    expect(packageJson.scripts.build).not.toContain('dist/server')
     expect(packageJson.scripts.build).toContain('scripts/verify-ssg.mjs')
     expect(packageJson.scripts['verify:ssg']).toContain('verify-ssg.mjs')
   })

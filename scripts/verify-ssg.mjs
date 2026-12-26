@@ -114,6 +114,10 @@ if (allHtml.length < requiredRoutes.length) {
   errors.push(`Expected at least ${requiredRoutes.length} index.html files, found ${allHtml.length}`)
 }
 
+if (existsSync(resolve(distDir, 'server'))) {
+  errors.push('dist/server/ must not ship — remove SSR output after prerender')
+}
+
 if (errors.length) {
   console.error('SSG verification failed:')
   for (const error of errors) console.error(`  - ${error}`)

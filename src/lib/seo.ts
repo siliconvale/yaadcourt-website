@@ -200,6 +200,57 @@ export function seoHeadTags(seo: RouteSeo): string {
   ].join('\n    ')
 }
 
+function upsertMeta(
+  attr: 'name' | 'property',
+  key: string,
+  content: string,
+): void {
+  let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
+  if (!el) {
+    el = document.createElement('meta')
+    el.setAttribute(attr, key)
+    document.head.appendChild(el)
+  }
+  el.setAttribute('content', content)
+}
+
+function upsertCanonical(href: string): void {
+  let el = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+  if (!el) {
+    el = document.createElement('link')
+    el.setAttribute('rel', 'canonical')
+    document.head.appendChild(el)
+  }
+  el.setAttribute('href', href)
+}
+
+/** Sync document head tags on client-side in-app navigation. */
+export function applyClientSeo(seo: RouteSeo): void {
+  if (typeof document === 'undefined') return
+
+  document.title = seo.title
+  upsertMeta('name', 'description', seo.description)
+  upsertCanonical(seo.canonical)
+  upsertMeta('property', 'og:title', seo.title)
+  upsertMeta('property', 'og:description', seo.description)
+  upsertMeta('property', 'og:type', seo.ogType)
+  upsertMeta('property', 'og:url', seo.canonical)
+  upsertMeta('property', 'og:image', seo.ogImage)
+}
+
+export function storyNotFoundSeo(): RouteSeo {
+  const path = '/stories'
+  return {
+    path,
+    title: 'Story not found — Yaad Court',
+    description: 'That case file is not published. Browse verified Yaad Court stories instead.',
+    canonical: absoluteUrl(path),
+    ogType: 'website',
+    ogImage: DEFAULT_IMAGE,
+    jsonLd: [],
+  }
+}
+
 function escapeHtml(value: string): string {
   return value
     .replaceAll('&', '&amp;')

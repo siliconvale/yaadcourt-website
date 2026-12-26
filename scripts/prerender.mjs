@@ -1,10 +1,11 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const distDir = resolve(rootDir, 'dist')
-const serverEntry = resolve(distDir, 'server', 'entry-server.js')
+const ssrDir = resolve(rootDir, 'dist-ssr')
+const serverEntry = resolve(ssrDir, 'entry-server.js')
 const templatePath = resolve(distDir, 'index.html')
 
 const SITE_ORIGIN = 'https://yaadcourt.com'
@@ -103,3 +104,8 @@ for (const file of written) {
   console.log(`  ${file.replace(rootDir + '/', '')}`)
 }
 console.log('Wrote dist/sitemap.xml and dist/robots.txt')
+
+// SSR bundle is only needed for prerender — never ship it to Cloudflare Pages.
+rmSync(ssrDir, { recursive: true, force: true })
+rmSync(resolve(distDir, 'server'), { recursive: true, force: true })
+console.log('Removed dist-ssr/ (and any leftover dist/server/)')
