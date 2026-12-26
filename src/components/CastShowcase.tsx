@@ -42,11 +42,11 @@ export function CastShowcase() {
                   }`}
                   aria-pressed={selected}
                 >
-                  <div className="aspect-[4/5] overflow-hidden bg-studio-lift">
+                  <div className="aspect-[3/4] overflow-hidden bg-studio-lift">
                     <img
                       src={member.portrait}
                       alt={member.name}
-                      className={`h-full w-full object-cover transition duration-700 ${
+                      className={`h-full w-full object-cover object-top transition duration-700 ${
                         selected ? 'scale-105' : 'group-hover:scale-105'
                       }`}
                     />
@@ -68,11 +68,11 @@ export function CastShowcase() {
             <aside className="frost relative min-w-0 overflow-hidden p-6 ring-1 ring-white/10 sm:p-8">
               <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gold/10 blur-3xl" />
               <div className="relative grid min-w-0 gap-6 sm:grid-cols-[9rem_1fr] sm:items-start">
-                <div className="aspect-[4/5] overflow-hidden bg-studio-lift">
+                <div className="aspect-[3/4] overflow-hidden bg-studio-lift">
                   <img
                     src={active.portrait}
                     alt=""
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover object-top"
                   />
                 </div>
                 <div className="min-w-0">

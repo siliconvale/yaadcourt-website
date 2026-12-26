@@ -220,6 +220,13 @@ describe('Yaad Court verified content integrity', () => {
     expect(kent?.note).not.toMatch(/case brief/i)
   })
 
+  it('uses the approved dark-studio solo portraits for every cast member', () => {
+    for (const member of CAST) {
+      expect(member.portrait).toMatch(/_studio\.jpg$/)
+      expect(member.portrait.startsWith('/assets/')).toBe(true)
+    }
+  })
+
   it('keeps package version and disclaimer locked to the brief', () => {
     const packageJson = JSON.parse(
       readFileSync(resolve(process.cwd(), 'package.json'), 'utf-8'),
