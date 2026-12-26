@@ -218,6 +218,8 @@ describe('Yaad Court verified content integrity', () => {
     expect(kent?.role).toBe('Cross-Examiner')
     expect(kent?.role).not.toMatch(/case brief/i)
     expect(kent?.note).not.toMatch(/case brief/i)
+    const joy = CAST.find((member) => member.id === 'miss-joy')
+    expect(joy?.role).toBe('Cross-Examiner')
   })
 
   it('uses the approved dark-studio solo portraits for every cast member', () => {

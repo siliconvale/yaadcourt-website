@@ -51,11 +51,11 @@ export function CastShowcase() {
                       }`}
                     />
                   </div>
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-studio-deep via-studio-deep/70 to-transparent p-3 pt-10">
-                    <p className="font-condensed text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-studio-deep via-studio-deep/70 to-transparent px-2.5 pb-3 pt-10 sm:px-3">
+                    <p className="font-condensed text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-gold sm:text-xs sm:tracking-[0.16em]">
                       {member.role}
                     </p>
-                    <p className="mt-1 font-display text-lg uppercase leading-tight text-ink break-words sm:text-xl">
+                    <p className="mt-1 font-display text-[clamp(0.82rem,2.1vw,1.05rem)] uppercase leading-none tracking-[0.01em] text-ink whitespace-nowrap">
                       {member.name}
                     </p>
                   </div>

@@ -203,7 +203,7 @@ export const CAST: CastMember[] = [
   {
     id: 'miss-joy',
     name: 'Miss Joy',
-    role: 'Cross Examiner',
+    role: 'Cross-Examiner',
     note: '"The voice of the ground" — cuts through talking points with sharp Patois cross-examination.',
     portrait: '/assets/miss_joy_studio.jpg',
   },
