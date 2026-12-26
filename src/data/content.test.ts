@@ -246,7 +246,7 @@ describe('Yaad Court verified content integrity', () => {
       readFileSync(resolve(process.cwd(), 'package.json'), 'utf-8'),
     ) as { version: string }
 
-    expect(packageJson.version).toBe('1.1.0')
+    expect(packageJson.version).toBe('1.1.1')
     expect(SHOW.disclaimer).toContain('balanced, non-partisan commentary')
     expect(SHOW.credits).toContain('Desmond Campbell')
     expect(SHOW.schedule).toBe('Sundays & Thursdays · 6 PM JA')
