@@ -7,12 +7,17 @@ export function useReveal<T extends HTMLElement>() {
     const node = ref.current
     if (!node) return
 
+    const show = () => node.classList.add('is-visible')
+
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) {
-      node.classList.add('is-visible')
+      show()
       return
     }
 
+    // Tall sections (story pages) can never reach a high intersection ratio in a
+    // short viewport — use a near-zero threshold so content never stays opacity 0.
+    const tall = node.getBoundingClientRect().height > window.innerHeight * 0.85
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -22,11 +27,21 @@ export function useReveal<T extends HTMLElement>() {
           }
         }
       },
-      { threshold: 0.16, rootMargin: '0px 0px -8% 0px' },
+      {
+        threshold: tall ? 0 : 0.08,
+        rootMargin: tall ? '0px' : '0px 0px -6% 0px',
+      },
     )
 
     observer.observe(node)
-    return () => observer.disconnect()
+
+    // Safety: if the observer never fires (edge layouts), reveal anyway.
+    const fallback = window.setTimeout(show, 1200)
+
+    return () => {
+      window.clearTimeout(fallback)
+      observer.disconnect()
+    }
   }, [])
 
   return ref

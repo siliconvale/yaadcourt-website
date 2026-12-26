@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import type { EpisodeFilter, PlayableVideo } from '../data/content'
 import { DOCKET, VIDEOS } from '../data/content'
+import { getStoryByEpisodeNumber, storyPath } from '../data/stories'
 import { useReveal } from '../hooks/useReveal'
+import { navigate } from '../lib/routing'
 
 interface EpisodeGuideProps {
   onWatch: (video: PlayableVideo) => void
@@ -75,57 +77,79 @@ export function EpisodeGuide({ onWatch }: EpisodeGuideProps) {
 
         {videos.length > 0 ? (
           <div className="mt-10 grid min-w-0 gap-6 sm:grid-cols-2">
-            {videos.map((video) => (
-              <article
-                key={video.id}
-                className={`group min-w-0 ${video.featured ? 'sm:col-span-2' : ''}`}
-              >
-                <button
-                  type="button"
-                  onClick={() => onWatch(video)}
-                  className="relative block w-full min-w-0 overflow-hidden text-left"
+            {videos.map((video) => {
+              const episodeNumber =
+                video.kind === 'episode'
+                  ? Number.parseInt(video.label.replace(/\D+/g, ''), 10)
+                  : NaN
+              const matchingStory = Number.isFinite(episodeNumber)
+                ? getStoryByEpisodeNumber(episodeNumber)
+                : undefined
+
+              return (
+                <article
+                  key={video.id}
+                  className={`group min-w-0 ${video.featured ? 'sm:col-span-2' : ''}`}
                 >
-                  <div
-                    className={`relative overflow-hidden bg-studio-lift ${
-                      video.featured ? 'aspect-[21/9] sm:aspect-[2.4/1]' : 'aspect-video'
-                    }`}
+                  <button
+                    type="button"
+                    onClick={() => onWatch(video)}
+                    className="relative block w-full min-w-0 overflow-hidden text-left"
                   >
-                    <img
-                      src={video.thumbnail}
-                      alt=""
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-studio-deep/80 via-transparent to-transparent" />
-                    <div className="absolute left-3 top-3 frost rounded-sm px-2.5 py-1 font-condensed text-xs font-semibold uppercase tracking-[0.18em] text-ink">
-                      {video.label}
-                    </div>
-                    {video.runtime ? (
-                      <div className="absolute bottom-3 right-3 frost rounded-sm px-2.5 py-1 font-condensed text-xs font-semibold tracking-[0.12em] text-ink">
-                        {video.runtime}
+                    <div
+                      className={`relative overflow-hidden bg-studio-lift ${
+                        video.featured ? 'aspect-[21/9] sm:aspect-[2.4/1]' : 'aspect-video'
+                      }`}
+                    >
+                      <img
+                        src={video.thumbnail}
+                        alt=""
+                        className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-studio-deep/80 via-transparent to-transparent" />
+                      <div className="absolute left-3 top-3 frost rounded-sm px-2.5 py-1 font-condensed text-xs font-semibold uppercase tracking-[0.18em] text-ink">
+                        {video.label}
                       </div>
-                    ) : null}
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
-                      <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-gold text-studio-deep shadow-xl">
-                        <span
-                          aria-hidden="true"
-                          className="ml-0.5 inline-flex h-0 w-0 border-y-[8px] border-y-transparent border-l-[14px] border-l-studio-deep"
-                        />
-                      </span>
+                      {video.runtime ? (
+                        <div className="absolute bottom-3 right-3 frost rounded-sm px-2.5 py-1 font-condensed text-xs font-semibold tracking-[0.12em] text-ink">
+                          {video.runtime}
+                        </div>
+                      ) : null}
+                      <div className="absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
+                        <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-gold text-studio-deep shadow-xl">
+                          <span
+                            aria-hidden="true"
+                            className="ml-0.5 inline-flex h-0 w-0 border-y-[8px] border-y-transparent border-l-[14px] border-l-studio-deep"
+                          />
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <div className="mt-4 min-w-0">
-                    <h3 className="font-display text-2xl uppercase leading-tight text-ink break-words">
-                      {video.title}
-                    </h3>
-                    {video.premiereNote ? (
-                      <p className="mt-2 font-condensed text-sm font-semibold uppercase tracking-[0.16em] text-emerald-soft">
-                        {video.premiereNote}
-                      </p>
-                    ) : null}
-                  </div>
-                </button>
-              </article>
-            ))}
+                    <div className="mt-4 min-w-0">
+                      <h3 className="font-display text-2xl uppercase leading-tight text-ink break-words">
+                        {video.title}
+                      </h3>
+                      {video.premiereNote ? (
+                        <p className="mt-2 font-condensed text-sm font-semibold uppercase tracking-[0.16em] text-emerald-soft">
+                          {video.premiereNote}
+                        </p>
+                      ) : null}
+                    </div>
+                  </button>
+                  {matchingStory ? (
+                    <a
+                      href={storyPath(matchingStory.slug)}
+                      onClick={(event) => {
+                        event.preventDefault()
+                        navigate(storyPath(matchingStory.slug))
+                      }}
+                      className="mt-3 inline-flex font-condensed text-sm font-bold uppercase tracking-[0.18em] text-gold transition hover:text-ink"
+                    >
+                      Read Story
+                    </a>
+                  ) : null}
+                </article>
+              )
+            })}
           </div>
         ) : null}
 

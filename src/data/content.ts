@@ -243,6 +243,7 @@ export const COURTROOM_BEATS = [
 
 export const NAV_LINKS = [
   { href: '#episodes', label: 'Episodes', kind: 'section' as const },
+  { href: '/stories', label: 'Stories', kind: 'route' as const },
   { href: '#cast', label: 'Cast', kind: 'section' as const },
   { href: '#courtroom', label: 'The Courtroom', kind: 'section' as const },
   { href: '#docket', label: 'Docket', kind: 'section' as const },

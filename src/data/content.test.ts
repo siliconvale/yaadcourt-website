@@ -4,17 +4,30 @@ import { describe, expect, it } from 'vitest'
 import {
   CAST,
   DOCKET,
+  NAV_LINKS,
   SHOW,
   SOCIALS,
   VIDEOS,
   youtubeEmbedUrl,
   youtubeWatchUrl,
 } from './content'
-import { isFollowPath, normalizePath } from '../lib/routing'
+import {
+  getStorySlugFromPath,
+  isFollowPath,
+  isStoriesIndexPath,
+  normalizePath,
+} from '../lib/routing'
 
 const FORBIDDEN = [/\bLIVE\b/, /\bweekly\b/i, /\bseasons?\b/i]
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
-const SOURCE_ROOTS = ['src', 'index.html', 'public/_redirects', 'README.md']
+const SOURCE_ROOTS = [
+  'src',
+  'index.html',
+  'public/_redirects',
+  'README.md',
+  'STORIES_GUIDE.md',
+  'scripts',
+]
 
 function collectStrings(value: unknown, bucket: string[] = []): string[] {
   if (typeof value === 'string') {
@@ -132,13 +145,21 @@ describe('Yaad Court verified content integrity', () => {
     }
   })
 
-  it('routes follow and socials paths for the dedicated socials page', () => {
+  it('routes follow, socials, and stories paths', () => {
     expect(normalizePath('/follow')).toBe('/follow')
     expect(normalizePath('/socials')).toBe('/socials')
     expect(normalizePath('/follow/')).toBe('/follow')
     expect(isFollowPath('/follow')).toBe(true)
     expect(isFollowPath('/socials')).toBe(true)
     expect(isFollowPath('/')).toBe(false)
+    expect(normalizePath('/stories')).toBe('/stories')
+    expect(isStoriesIndexPath('/stories/')).toBe(true)
+    expect(getStorySlugFromPath('/stories/rural-school-bus-programme-debate')).toBe(
+      'rural-school-bus-programme-debate',
+    )
+    expect(NAV_LINKS.some((link) => link.href === '/stories' && link.label === 'Stories')).toBe(
+      true,
+    )
   })
 
   it('ships Cloudflare Pages SPA fallback redirects', () => {
@@ -165,11 +186,16 @@ describe('Yaad Court verified content integrity', () => {
       'logo_v4_gavel.png',
       'corner_logo_v5_bug.png',
       'court_wide_5cast_v3.jpg',
+      'cast_studio_group_6cast.jpg',
       'set_judge_angle.jpg',
       'set_floor_angle.jpg',
     ]) {
       expect(files.has(required)).toBe(true)
     }
+
+    expect(readdirSync(resolve(process.cwd(), 'public'))).toEqual(
+      expect.arrayContaining(['favicon.png', 'apple-touch-icon.png', '_redirects', '_headers']),
+    )
   })
 
   it('features EP 2 as the latest playable episode', () => {
@@ -184,9 +210,21 @@ describe('Yaad Court verified content integrity', () => {
       readFileSync(resolve(process.cwd(), 'package.json'), 'utf-8'),
     ) as { version: string }
 
-    expect(packageJson.version).toBe('1.0.0')
+    expect(packageJson.version).toBe('1.1.0')
     expect(SHOW.disclaimer).toContain('balanced, non-partisan commentary')
     expect(SHOW.credits).toContain('Desmond Campbell')
     expect(SHOW.schedule).toBe('Sundays & Thursdays · 6 PM JA')
+  })
+})
+
+describe('SSG verification script', () => {
+  it('is wired into the production build', () => {
+    const packageJson = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'package.json'), 'utf-8'),
+    ) as { scripts: Record<string, string> }
+
+    expect(packageJson.scripts.build).toContain('scripts/prerender.mjs')
+    expect(packageJson.scripts.build).toContain('scripts/verify-ssg.mjs')
+    expect(packageJson.scripts['verify:ssg']).toContain('verify-ssg.mjs')
   })
 })
