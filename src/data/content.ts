@@ -196,8 +196,8 @@ export const CAST: CastMember[] = [
   {
     id: 'devon-clarke',
     name: 'Devon Clarke',
-    role: 'Debater · Entertainment & Industry',
-    note: 'Forceful, controversial entertainment broadcaster and music industry insider arguing from broader reach and artistic freedom.',
+    role: 'Debater · All-Rounder',
+    note: 'All-round debater covering policy, culture, and national issues across the board — forceful and ready for any case under the canopy.',
     portrait: '/assets/devon_clarke.jpg',
   },
   {
@@ -217,8 +217,8 @@ export const CAST: CastMember[] = [
   {
     id: 'andre-mullings',
     name: 'Andre Mullings',
-    role: 'Guest Debater · Ep. 4',
-    note: 'Street producer and promoter bringing decades of lived session and crowd-reaction receipts.',
+    role: 'Debater · Entertainment',
+    note: 'Entertainment debater and street producer bringing decades of lived session and crowd-reaction receipts to the podium.',
     portrait: '/assets/andre_mullings.jpg',
   },
 ]

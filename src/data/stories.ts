@@ -105,7 +105,7 @@ export const STORIES: Story[] = [
       },
       {
         type: 'paragraph',
-        text: 'Across Episodes 1 and 2, Simone Grant argues from a measured civic and accountability lane, while Devon Clarke brings a forceful entertainment and industry-insider style. Miss Joy cross-examines as “the voice of the ground.” Mr. Kent Blake brings the receipts. Judge Barrington Reid presides from the bench under the LED canopy and hands the verdict back to the audience.',
+        text: 'Across Episodes 1 and 2, Simone Grant argues from a measured civic and accountability lane, while Devon Clarke — the all-round debater — covers policy, culture, and national issues with a forceful style. Miss Joy cross-examines as “the voice of the ground.” Mr. Kent Blake brings the receipts. Judge Barrington Reid presides from the bench under the LED canopy and hands the verdict back to the audience.',
       },
       {
         type: 'exhibits',
