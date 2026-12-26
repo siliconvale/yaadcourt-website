@@ -26,7 +26,7 @@ export function Hero({ featured, onWatch }: HeroProps) {
       <div className="pointer-events-none absolute bottom-0 right-0 -z-10 h-80 w-80 rounded-full bg-emerald/15 blur-3xl" />
 
       <div className="mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-end px-4 pb-10 pt-28 sm:px-6 sm:pb-14 lg:px-8 lg:pb-16">
-        <div className="max-w-3xl min-w-0">
+        <div className="min-w-0 max-w-3xl lg:max-w-5xl xl:max-w-6xl">
           <img
             src="/assets/logo_v4_gavel.png"
             alt="Yaad Court"
@@ -35,11 +35,11 @@ export function Hero({ featured, onWatch }: HeroProps) {
 
           <p className="sr-only">{SHOW.title}</p>
 
-          <h1 className="font-display text-[clamp(2.1rem,6vw,4.4rem)] uppercase leading-[0.95] text-ink text-balance break-words">
+          <h1 className="max-w-none font-display text-[clamp(2.1rem,6vw,4.4rem)] uppercase leading-[1.1] text-ink text-balance break-words">
             {SHOW.headline}
           </h1>
 
-          <p className="mt-6 max-w-2xl text-[clamp(1.2rem,2.8vw,1.65rem)] font-medium leading-snug tracking-[-0.01em] text-ink break-words text-balance">
+          <p className="mt-6 max-w-none text-[clamp(1.2rem,2.8vw,1.65rem)] font-medium leading-snug tracking-[-0.01em] text-ink break-words text-balance lg:max-w-4xl xl:max-w-5xl">
             {SHOW.subhead}
           </p>
 
