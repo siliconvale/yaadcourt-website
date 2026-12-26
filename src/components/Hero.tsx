@@ -14,14 +14,15 @@ export function Hero({ featured, onWatch }: HeroProps) {
     >
       <div className="absolute inset-0 -z-20 overflow-hidden">
         <img
-          src="/assets/court_wide_5cast_v3.jpg"
-          alt="Yaad Court backyard courtroom set with the cast under the LED canopy"
-          className="ambient-drift h-full w-full object-cover object-[58%_42%]"
+          src="/assets/cast_studio_group_6cast.jpg"
+          alt="Yaad Court studio group portrait of the cast"
+          className="ambient-drift h-full w-full object-cover object-top"
         />
       </div>
 
-      <div className="absolute inset-0 -z-10 studio-vignette" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-studio-deep/90 via-studio-deep/55 to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-studio-deep via-studio-deep/50 to-studio-deep/20" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-studio-deep/88 via-studio-deep/35 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-studio-deep to-transparent" />
       <div className="ambient-pulse pointer-events-none absolute -left-24 top-24 -z-10 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-0 -z-10 h-80 w-80 rounded-full bg-emerald/15 blur-3xl" />
 

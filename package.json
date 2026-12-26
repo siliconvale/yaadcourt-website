@@ -1,15 +1,16 @@
 {
   "name": "yaad-court",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr --emptyOutDir true && node scripts/prerender.mjs && VERIFY_SSG_REQUIRED=1 node scripts/verify-ssg.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "verify:ssg": "VERIFY_SSG_REQUIRED=1 node scripts/verify-ssg.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

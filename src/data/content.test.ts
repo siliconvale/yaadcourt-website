@@ -4,17 +4,31 @@ import { describe, expect, it } from 'vitest'
 import {
   CAST,
   DOCKET,
+  NAV_LINKS,
   SHOW,
   SOCIALS,
   VIDEOS,
   youtubeEmbedUrl,
   youtubeWatchUrl,
 } from './content'
-import { isFollowPath, normalizePath } from '../lib/routing'
+import {
+  getStorySlugFromPath,
+  isFollowPath,
+  isStoriesIndexPath,
+  normalizePath,
+} from '../lib/routing'
 
-const FORBIDDEN = [/\bLIVE\b/, /\bweekly\b/i, /\bseasons?\b/i]
+const FORBIDDEN = [/\bLIVE\b/, /\bweekly\b/i, /\bseasons?\b/i, /\bfictional\b/i]
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
-const SOURCE_ROOTS = ['src', 'index.html', 'public/_redirects', 'README.md']
+const SOURCE_ROOTS = [
+  'src',
+  'index.html',
+  'public/_redirects',
+  'README.md',
+  'STORIES_GUIDE.md',
+  'BRIEF.md',
+  'scripts',
+]
 
 function collectStrings(value: unknown, bucket: string[] = []): string[] {
   if (typeof value === 'string') {
@@ -48,14 +62,14 @@ function walkSourceFiles(dir: string, files: string[] = []): string[] {
 }
 
 describe('Yaad Court verified content integrity', () => {
-  it('keeps show copy free of LIVE, weekly, and season wording', () => {
+  it('keeps show copy free of LIVE, weekly, season, and fictional wording', () => {
     const corpus = collectStrings({ SHOW, VIDEOS, DOCKET, CAST, SOCIALS }).join('\n')
     for (const pattern of FORBIDDEN) {
       expect(corpus).not.toMatch(pattern)
     }
   })
 
-  it('removes Season wording from shipped source files', () => {
+  it('removes Season and fictional wording from shipped source files', () => {
     const roots = SOURCE_ROOTS.map((path) => resolve(process.cwd(), path))
     const files = roots.flatMap((root) => {
       try {
@@ -67,12 +81,16 @@ describe('Yaad Court verified content integrity', () => {
       }
     })
 
-    const hits: string[] = []
+    const seasonHits: string[] = []
+    const fictionalHits: string[] = []
     for (const file of files) {
       const text = readFileSync(file, 'utf-8')
-      if (/\bseasons?\b/i.test(text)) hits.push(file.replace(process.cwd() + '/', ''))
+      const rel = file.replace(process.cwd() + '/', '')
+      if (/\bseasons?\b/i.test(text)) seasonHits.push(rel)
+      if (/\bfictional\b/i.test(text)) fictionalHits.push(rel)
     }
-    expect(hits).toEqual([])
+    expect(seasonHits).toEqual([])
+    expect(fictionalHits).toEqual([])
   })
 
   it('uses the owner-approved hero editorial copy', () => {
@@ -132,19 +150,27 @@ describe('Yaad Court verified content integrity', () => {
     }
   })
 
-  it('routes follow and socials paths for the dedicated socials page', () => {
+  it('routes follow, socials, and stories paths', () => {
     expect(normalizePath('/follow')).toBe('/follow')
     expect(normalizePath('/socials')).toBe('/socials')
     expect(normalizePath('/follow/')).toBe('/follow')
     expect(isFollowPath('/follow')).toBe(true)
     expect(isFollowPath('/socials')).toBe(true)
     expect(isFollowPath('/')).toBe(false)
+    expect(normalizePath('/stories')).toBe('/stories')
+    expect(isStoriesIndexPath('/stories/')).toBe(true)
+    expect(getStorySlugFromPath('/stories/ep1-rural-school-bus-programme')).toBe(
+      'ep1-rural-school-bus-programme',
+    )
+    expect(NAV_LINKS.some((link) => link.href === '/stories' && link.label === 'Stories')).toBe(
+      true,
+    )
   })
 
-  it('ships Cloudflare Pages SPA fallback redirects', () => {
+  it('ships Cloudflare Pages redirects without a catch-all SPA loop', () => {
     const redirects = readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf-8')
-    expect(redirects).toMatch(/\/\*?\s+\/index\.html\s+200/)
     expect(redirects).toMatch(/\/socials\s+\/follow\s+301/)
+    expect(redirects).not.toMatch(/\/\*\s+\/index\.html\s+200/)
   })
 
   it('ships local asset files referenced by content', () => {
@@ -165,11 +191,16 @@ describe('Yaad Court verified content integrity', () => {
       'logo_v4_gavel.png',
       'corner_logo_v5_bug.png',
       'court_wide_5cast_v3.jpg',
+      'cast_studio_group_6cast.jpg',
       'set_judge_angle.jpg',
       'set_floor_angle.jpg',
     ]) {
       expect(files.has(required)).toBe(true)
     }
+
+    expect(readdirSync(resolve(process.cwd(), 'public'))).toEqual(
+      expect.arrayContaining(['favicon.png', 'apple-touch-icon.png', '_redirects', '_headers']),
+    )
   })
 
   it('features EP 2 as the latest playable episode', () => {
@@ -179,14 +210,62 @@ describe('Yaad Court verified content integrity', () => {
     expect(featured[0]?.youtubeId).toBe('ozKXCUQBck4')
   })
 
+  it('locks EP-approved cast roles for Devon, Andre, and Kent', () => {
+    const devon = CAST.find((member) => member.id === 'devon-clarke')
+    const andre = CAST.find((member) => member.id === 'andre-mullings')
+    const kent = CAST.find((member) => member.id === 'mr-kent-blake')
+    expect(devon?.role).toBe('Debater · All-Rounder')
+    expect(devon?.note.toLowerCase()).toContain('policy')
+    expect(devon?.note.toLowerCase()).toContain('culture')
+    expect(andre?.role).toBe('Debater · Entertainment')
+    expect(andre?.role).not.toMatch(/guest/i)
+    expect(andre?.note).not.toMatch(/guest/i)
+    expect(kent?.role).toBe('Cross-Examiner')
+    expect(kent?.role).not.toMatch(/case brief/i)
+    expect(kent?.note).not.toMatch(/case brief/i)
+    const joy = CAST.find((member) => member.id === 'miss-joy')
+    expect(joy?.role).toBe('Cross-Examiner')
+    const keisha = CAST.find((member) => member.id === 'keisha-brown')
+    expect(keisha?.name).toBe('Keisha Brown')
+    expect(keisha?.role).toBe('Cross-Examiner')
+    expect(keisha?.note).toContain('Kingston dancehall nightlife regular')
+    expect(keisha?.note).not.toMatch(/journalist/i)
+    expect(keisha?.note).not.toMatch(/fictional/i)
+    expect(CAST).toHaveLength(7)
+  })
+
+  it('uses the approved dark-studio solo portraits for every cast member', () => {
+    for (const member of CAST) {
+      expect(member.portrait).toMatch(/_studio\.jpg$/)
+      expect(member.portrait.startsWith('/assets/')).toBe(true)
+    }
+  })
+
   it('keeps package version and disclaimer locked to the brief', () => {
     const packageJson = JSON.parse(
       readFileSync(resolve(process.cwd(), 'package.json'), 'utf-8'),
     ) as { version: string }
 
-    expect(packageJson.version).toBe('1.0.0')
+    expect(packageJson.version).toBe('1.1.0')
     expect(SHOW.disclaimer).toContain('balanced, non-partisan commentary')
     expect(SHOW.credits).toContain('Desmond Campbell')
     expect(SHOW.schedule).toBe('Sundays & Thursdays · 6 PM JA')
+    expect(SHOW.contactEmail).toBe('yaadcourt@gmail.com')
+    expect(SHOW.contactMailto).toBe('mailto:yaadcourt@gmail.com')
+    expect(SHOW.caseEmail).toContain('yaadcourt@gmail.com')
+  })
+})
+
+describe('SSG verification script', () => {
+  it('is wired into the production build', () => {
+    const packageJson = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'package.json'), 'utf-8'),
+    ) as { scripts: Record<string, string> }
+
+    expect(packageJson.scripts.build).toContain('scripts/prerender.mjs')
+    expect(packageJson.scripts.build).toContain('--outDir dist-ssr')
+    expect(packageJson.scripts.build).not.toContain('dist/server')
+    expect(packageJson.scripts.build).toContain('scripts/verify-ssg.mjs')
+    expect(packageJson.scripts['verify:ssg']).toContain('verify-ssg.mjs')
   })
 })

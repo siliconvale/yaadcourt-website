@@ -3,9 +3,13 @@ import { NAV_LINKS, SHOW } from '../data/content'
 import { homeSectionHref, navigate } from '../lib/routing'
 import { CloseIcon, MenuIcon } from './MenuIcons'
 
-export function NavBar() {
+interface NavBarProps {
+  mobileOpen: boolean
+  onMobileOpenChange: (open: boolean) => void
+}
+
+export function NavBar({ mobileOpen, onMobileOpenChange }: NavBarProps) {
   const [scrolled, setScrolled] = useState(false)
-  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -15,18 +19,18 @@ export function NavBar() {
   }, [])
 
   useEffect(() => {
-    if (!open) return
+    if (!mobileOpen) return
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') onMobileOpenChange(false)
     }
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open])
+  }, [mobileOpen, onMobileOpenChange])
 
   const go = (href: string, kind: 'section' | 'route') => {
-    setOpen(false)
+    onMobileOpenChange(false)
     if (kind === 'route') {
       navigate(href)
       return
@@ -34,7 +38,7 @@ export function NavBar() {
     navigate(homeSectionHref(href))
   }
 
-  const headerSurface = open
+  const headerSurface = mobileOpen
     ? 'bg-studio border-b border-white/8'
     : scrolled
       ? 'frost border-b border-white/8'
@@ -48,7 +52,7 @@ export function NavBar() {
           className="flex min-w-0 items-center gap-3"
           onClick={(event) => {
             event.preventDefault()
-            setOpen(false)
+            onMobileOpenChange(false)
             navigate('/')
           }}
         >
@@ -87,17 +91,17 @@ export function NavBar() {
         <button
           type="button"
           className="inline-flex items-center justify-center gap-2 rounded-sm px-3 py-2 font-condensed text-sm font-semibold uppercase tracking-[0.18em] text-ink lg:hidden"
-          aria-expanded={open}
+          aria-expanded={mobileOpen}
           aria-controls="mobile-nav"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          onClick={() => setOpen((value) => !value)}
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          onClick={() => onMobileOpenChange(!mobileOpen)}
         >
-          {open ? <CloseIcon className="h-5 w-5 shrink-0" /> : <MenuIcon className="h-5 w-5 shrink-0" />}
-          <span>{open ? 'Close' : 'Menu'}</span>
+          {mobileOpen ? <CloseIcon className="h-5 w-5 shrink-0" /> : <MenuIcon className="h-5 w-5 shrink-0" />}
+          <span>{mobileOpen ? 'Close' : 'Menu'}</span>
         </button>
       </div>
 
-      {open ? (
+      {mobileOpen ? (
         <div
           id="mobile-nav"
           className="border-t border-white/8 bg-studio px-4 pb-5 pt-2 lg:hidden"
@@ -121,7 +125,7 @@ export function NavBar() {
               target="_blank"
               rel="noreferrer"
               className="mt-2 bg-gold px-4 py-3 text-center font-condensed text-sm font-bold uppercase tracking-[0.16em] text-studio-deep"
-              onClick={() => setOpen(false)}
+              onClick={() => onMobileOpenChange(false)}
             >
               Watch on YouTube
             </a>

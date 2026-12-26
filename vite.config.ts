@@ -35,6 +35,12 @@ export default defineConfig(({ mode }) => {
       __APP_VERSION__: JSON.stringify(packageJson.version),
       __RELEASE_DATE__: JSON.stringify(releaseDate),
     },
+    ssr: {
+      noExternal: [],
+    },
+    build: {
+      cssCodeSplit: true,
+    },
     test: {
       environment: 'node',
       include: ['src/**/*.{test,spec}.{ts,tsx}'],

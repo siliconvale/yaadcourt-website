@@ -91,8 +91,19 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-white/8 pt-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-          <p className="break-words">{SHOW.credits}</p>
+        <div className="mt-8 flex flex-col gap-3 border-t border-white/8 pt-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 space-y-2">
+            <p className="break-words">
+              Contact · Tips &amp; Inquiries:{' '}
+              <a
+                href={SHOW.contactMailto}
+                className="text-gold transition hover:text-ink"
+              >
+                {SHOW.contactEmail}
+              </a>
+            </p>
+            <p className="break-words">{SHOW.credits}</p>
+          </div>
           <p className="font-condensed tracking-[0.12em]">
             v{__APP_VERSION__} · {__RELEASE_DATE__}
           </p>

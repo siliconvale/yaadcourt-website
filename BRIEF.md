@@ -17,7 +17,7 @@ Compiled Sat 26 Dec 2026, ~12:40 PM Jamaica time. Every item below was read from
 - Instagram / Facebook bio: "Fiery debates that settle issues that divide Jamaica. Both sides heard. Non-partisan. You decide." (same line appears on the social brand pack banner art)
 - TikTok bio: "Where Jamaica's real stories go on trial. Balanced & non-partisan. You decide."
 - Banner art line: "Fiery debates that settle issues that divide Jamaica." / "Both sides heard. Non-partisan. You decide."
-- Concept: an AI-produced YouTube debate show. Fictional recurring Jamaican characters argue a real, current Jamaican public dispute in a backyard ("yaad") courtroom. Facts appear as sourced Exhibits. The judge weighs the arguments and hands the verdict to viewers ("You decide").
+- Concept: an AI-produced YouTube debate show. Recurring Jamaican characters argue a real, current Jamaican public dispute in a backyard ("yaad") courtroom. Facts appear as sourced Exhibits. The judge weighs the arguments and hands the verdict to viewers ("You decide").
 - Format: 16:9, 1080p. Full episodes run about 9 to 21 minutes. Vertical Shorts are cut from the masters. Standing cadence: full episodes **Sundays and Thursdays at 6:00 PM** Jamaica time.
 - Credits (end-roll drafts v7/v8, not yet approved): "a Silicon Vale Production", "Sheridan, WY, USA", Executive Producer **Desmond Campbell** last. Owner/Executive Producer: Desmond Campbell, Silicon Vale LLC.
 - Disclaimer used in episode descriptions: "Yaad Court is balanced, non-partisan commentary on matters of public debate. The views argued by the debaters are positions in the debate, not the views of Yaad Court. The final verdict belongs to you."
@@ -30,15 +30,16 @@ Compiled Sat 26 Dec 2026, ~12:40 PM Jamaica time. Every item below was read from
 - Design rules from the owner: modern, rich, borderless TV graphics (no bordered boxes); large mobile-readable text, no fine print; frosted-glass broadcast lower thirds; no "LIVE" indicator; no "weekly" wording; titles state the for-vs-against question.
 - Set: a real Jamaican backyard staged as a courtroom under an LED canopy, judge's bench under the canopy, two facing podiums, a tripod camera, a covered Benz GLE, yard dogs and a tabby cat.
 
-## Cast (fictional characters)
+## Cast
 | Character | Role | Notes from sources | Portrait |
 |---|---|---|---|
 | Judge Barrington Reid | Presiding Judge | "presiding from the bench, under the canopy"; serious | drive/judge_closeup.png |
 | Simone Grant | Debater (civic/policy) | measured and conservative across Ep 1–2; Ep 2 side "accountability"; sits out Ep 4 | drive/simone_closeup.png |
-| Devon Clarke | Debater (entertainment / industry insider) | forceful and controversial across Ep 1–2; Ep 2 side "artistic freedom"; returns for Ep 4 | drive/devon_closeup.png |
-| Miss Joy | Cross Examiner | "the voice of the ground"; speaks Patois, serious | drive/miss_joy_closeup_v3.png |
-| Mr. Kent Blake | Cross Examiner / Case Brief narrator | "bringing the receipts" | drive/mr_kent_closeup_v3.png |
-| Andre Mullings | New debater, Ep 4 | early 40s street producer & promoter; look locked "Option A (Studio Boss)" | drive/andre_mullings_closeup_LOCKED.png |
+| Devon Clarke | All-Round Debater | covers policy, culture, and national issues across the board; forceful and controversial across Ep 1–2; Ep 2 side "artistic freedom"; returns for Ep 4 | drive/devon_closeup.png |
+| Miss Joy | Cross-Examiner | "the voice of the ground"; speaks Patois, serious | drive/miss_joy_closeup_v3.png |
+| Mr. Kent Blake | Cross-Examiner | "bringing the receipts" | drive/mr_kent_closeup_v3.png |
+| Keisha Brown | Cross-Examiner | Kingston dancehall nightlife regular; parties, dances, travels and tours with artistes; street-level and tour-road perspective | public/assets/keisha_brown_studio.jpg |
+| Andre Mullings | Debater · Entertainment | entertainment debater; early 40s street producer & promoter; look locked "Option A (Studio Boss)" | drive/andre_mullings_closeup_LOCKED.png |
 | Host / announcer | Cold open, lineup, outro | unnamed female host | none found |
 
 ## Episodes

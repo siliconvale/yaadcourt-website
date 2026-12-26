@@ -8,7 +8,8 @@ Produced by Silicon Vale LLC · Executive Producer: Desmond Campbell
 
 - React + Vite + TypeScript
 - Tailwind CSS v4
-- Static `dist/` output for Cloudflare Pages
+- Build-time SSG (`renderToString` + `hydrateRoot`) for Cloudflare Pages
+- Editorial stories at `/stories` and `/stories/<slug>`
 
 ## Scripts
 
@@ -17,8 +18,13 @@ npm install
 npm run dev
 npm run test
 npm run build
+npm run verify:ssg
 npm run preview
 ```
+
+`npm run build` prerenders every route into `dist/**/index.html` (full HTML in `#root`), writes `sitemap.xml` / `robots.txt`, and verifies the static output.
+
+See `STORIES_GUIDE.md` for publishing new stories.
 
 ## Version footer
 
