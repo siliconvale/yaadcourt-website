@@ -22,10 +22,17 @@ function scrollCarouselToIndex(
 
 function CastBioPanel({ member }: { member: CastMember }) {
   return (
-    <aside className="frost relative min-w-0 overflow-hidden p-5 ring-1 ring-white/10 sm:p-7">
-      <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gold/10 blur-3xl" />
-      <div className="relative grid min-w-0 gap-5 sm:grid-cols-[8.5rem_1fr] sm:items-start sm:gap-6">
-        <div className="aspect-[3/4] max-w-[8.5rem] overflow-hidden bg-studio-lift sm:max-w-none">
+    <aside
+      className="frost relative min-w-0 overflow-hidden p-3.5 ring-1 ring-white/10 md:p-5 lg:p-7"
+      data-testid="cast-bio-panel"
+    >
+      <div className="absolute -right-10 -top-10 hidden h-40 w-40 rounded-full bg-gold/10 blur-3xl md:block" />
+      <div className="relative grid min-w-0 gap-3 md:grid-cols-[8.5rem_1fr] md:items-start md:gap-6">
+        {/* Portrait already fills the mobile carousel above — keep it for desktop only. */}
+        <div
+          className="hidden aspect-[3/4] max-w-[8.5rem] overflow-hidden bg-studio-lift md:block md:max-w-none"
+          data-testid="cast-bio-portrait"
+        >
           <img
             src={member.portrait}
             alt=""
@@ -33,17 +40,17 @@ function CastBioPanel({ member }: { member: CastMember }) {
           />
         </div>
         <div className="min-w-0">
-          <p className="font-condensed text-sm font-semibold uppercase tracking-[0.24em] text-gold">
+          <p className="font-condensed text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-gold md:text-sm md:tracking-[0.24em]">
             Broadcast Dossier
           </p>
-          <h3 className="mt-2 font-display text-2xl uppercase leading-tight text-ink break-words sm:text-3xl lg:text-4xl">
+          <h3 className="mt-1 font-display text-xl uppercase leading-tight text-ink break-words md:mt-2 md:text-3xl lg:text-4xl">
             {member.name}
           </h3>
-          <p className="mt-2 font-condensed text-base font-semibold uppercase tracking-[0.16em] text-ink-muted">
+          <p className="mt-1 font-condensed text-sm font-semibold uppercase tracking-[0.14em] text-ink-muted md:mt-2 md:text-base md:tracking-[0.16em]">
             {member.role}
           </p>
-          <div className="mt-4 h-px w-24 gold-rule" />
-          <p className="mt-4 text-base leading-relaxed text-ink/90 break-words sm:text-lg">
+          <div className="mt-2.5 h-px w-20 gold-rule md:mt-4 md:w-24" />
+          <p className="mt-2.5 text-[0.95rem] leading-snug text-ink/90 break-words md:mt-4 md:text-lg md:leading-relaxed">
             {member.note}
           </p>
         </div>
@@ -132,11 +139,11 @@ function MobileCastCarousel({
   }, [onActiveIndexChange])
 
   return (
-    <div className="mt-8 md:hidden" data-testid="mobile-cast-carousel">
+    <div className="mt-5 md:hidden" data-testid="mobile-cast-carousel">
       <div className="relative min-w-0">
         <div
           ref={scrollerRef}
-          className="cast-carousel-scroll flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-px-[11%] px-[11%] pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="cast-carousel-scroll flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain scroll-px-[14%] px-[14%] pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="region"
           aria-roledescription="carousel"
           aria-label="Cast portraits"
@@ -160,7 +167,7 @@ function MobileCastCarousel({
                 data-cast-slide
                 data-cast-id={member.id}
                 onClick={() => goTo(index)}
-                className={`relative w-[78%] max-w-[18.5rem] shrink-0 snap-center overflow-hidden text-left transition ${
+                className={`relative w-[64%] max-w-[12.75rem] shrink-0 snap-center overflow-hidden text-left transition ${
                   selected ? 'ring-2 ring-gold' : 'ring-1 ring-white/10'
                 }`}
                 aria-label={`${member.name}, ${member.role}`}
@@ -176,11 +183,11 @@ function MobileCastCarousel({
                     }`}
                   />
                 </div>
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-studio-deep via-studio-deep/75 to-transparent px-3 pb-3 pt-10">
-                  <p className="truncate font-condensed text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-gold">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-studio-deep via-studio-deep/75 to-transparent px-2.5 pb-2.5 pt-8">
+                  <p className="truncate font-condensed text-[0.65rem] font-semibold uppercase tracking-[0.11em] text-gold">
                     {member.role}
                   </p>
-                  <p className="mt-0.5 font-display text-[clamp(0.85rem,4.2vw,1.05rem)] uppercase leading-none tracking-[0.01em] text-ink whitespace-nowrap">
+                  <p className="mt-0.5 font-display text-[clamp(0.8rem,3.8vw,0.98rem)] uppercase leading-none tracking-[0.01em] text-ink whitespace-nowrap">
                     {member.name}
                   </p>
                 </div>
@@ -190,27 +197,27 @@ function MobileCastCarousel({
         </div>
       </div>
 
-      <div className="mt-4 flex min-w-0 items-center justify-between gap-3">
+      <div className="mt-2.5 flex min-w-0 items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => goTo(activeIndex - 1)}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-white/15 text-gold transition hover:border-gold/50 hover:bg-white/5"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-white/15 text-gold transition hover:border-gold/50 hover:bg-white/5"
           aria-label="Previous cast member"
           data-testid="cast-prev"
         >
-          <span aria-hidden="true" className="font-display text-xl leading-none">
+          <span aria-hidden="true" className="font-display text-lg leading-none">
             ‹
           </span>
         </button>
 
-        <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
           <p
-            className="font-condensed text-xs font-semibold uppercase tracking-[0.22em] text-ink-muted"
+            className="font-condensed text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-ink-muted"
             data-testid="cast-counter"
           >
             {activeIndex + 1} / {total}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Cast members">
+          <div className="flex flex-wrap items-center justify-center gap-1.5" role="tablist" aria-label="Cast members">
             {CAST.map((member, index) => {
               const selected = index === activeIndex
               return (
@@ -221,7 +228,7 @@ function MobileCastCarousel({
                   aria-label={`Show ${member.name}`}
                   aria-current={selected ? 'true' : undefined}
                   onClick={() => goTo(index)}
-                  className={`h-2.5 w-2.5 rounded-full transition ${
+                  className={`h-2 w-2 rounded-full transition ${
                     selected ? 'bg-gold scale-110' : 'bg-white/25 hover:bg-white/45'
                   }`}
                   data-testid={`cast-dot-${index}`}
@@ -229,7 +236,7 @@ function MobileCastCarousel({
               )
             })}
           </div>
-          <p className="font-condensed text-[0.7rem] uppercase tracking-[0.18em] text-ink-muted/80">
+          <p className="font-condensed text-[0.62rem] uppercase tracking-[0.16em] text-ink-muted/80">
             Swipe for the full bench
           </p>
         </div>
@@ -237,18 +244,18 @@ function MobileCastCarousel({
         <button
           type="button"
           onClick={() => goTo(activeIndex + 1)}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-white/15 text-gold transition hover:border-gold/50 hover:bg-white/5"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-white/15 text-gold transition hover:border-gold/50 hover:bg-white/5"
           aria-label="Next cast member"
           data-testid="cast-next"
         >
-          <span aria-hidden="true" className="font-display text-xl leading-none">
+          <span aria-hidden="true" className="font-display text-lg leading-none">
             ›
           </span>
         </button>
       </div>
 
       <div
-        className="mt-5 min-w-0"
+        className="mt-3 min-w-0"
         data-testid="mobile-cast-bio"
         aria-live="polite"
         aria-atomic="true"

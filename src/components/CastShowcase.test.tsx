@@ -97,6 +97,23 @@ describe('CastShowcase mobile carousel', () => {
     expect(screen.getByTestId('desktop-cast-grid')).toBeTruthy()
   })
 
+  it('hides the duplicate dossier portrait on mobile and keeps it for desktop', () => {
+    render(<CastShowcase />)
+
+    const mobileBio = screen.getByTestId('mobile-cast-bio')
+    const mobilePortraits = within(mobileBio).getAllByTestId('cast-bio-portrait')
+    expect(mobilePortraits.length).toBe(CAST.length)
+    for (const portrait of mobilePortraits) {
+      expect(portrait.className).toContain('hidden')
+      expect(portrait.className).toContain('md:block')
+    }
+
+    const desktop = screen.getByTestId('desktop-cast-grid')
+    const desktopPortrait = within(desktop).getByTestId('cast-bio-portrait')
+    expect(desktopPortrait.className).toContain('hidden')
+    expect(desktopPortrait.className).toContain('md:block')
+  })
+
   it('advances the bio with next, previous, and pagination dots', () => {
     render(<CastShowcase />)
 
