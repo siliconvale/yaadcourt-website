@@ -49,7 +49,7 @@ export function StoriesIndex() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-studio-deep/80 via-transparent to-transparent" />
                   <div className="absolute left-3 top-3 frost rounded-sm px-2.5 py-1 font-condensed text-xs font-semibold uppercase tracking-[0.18em] text-ink">
-                    Ep. {story.episodeNumber}
+                    {story.episodeNumber > 0 ? `Ep. ${story.episodeNumber}` : story.category}
                   </div>
                 </div>
                 <div className="mt-5 min-w-0">

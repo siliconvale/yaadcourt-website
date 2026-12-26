@@ -118,7 +118,26 @@ export function FollowPage() {
           })}
         </div>
 
-        <div className="mt-14 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <aside className="mt-14 min-w-0 bg-studio-lift/85 px-6 py-8 ring-1 ring-white/8 sm:px-8">
+          <p className="font-condensed text-sm font-semibold uppercase tracking-[0.28em] text-gold">
+            Contact
+          </p>
+          <h2 className="mt-3 font-display text-3xl uppercase leading-tight text-ink break-words sm:text-4xl">
+            Tips, cases &amp; inquiries
+          </h2>
+          <p className="mt-4 max-w-2xl text-ink-muted break-words">
+            Case submissions, tips, and press or business inquiries — reach the Yaad Court desk
+            directly.
+          </p>
+          <a
+            href={SHOW.contactMailto}
+            className="mt-6 inline-flex items-center justify-center bg-gold px-5 py-3.5 font-condensed text-sm font-bold uppercase tracking-[0.16em] text-studio-deep transition hover:bg-gold-deep hover:text-ink"
+          >
+            {SHOW.contactEmail}
+          </a>
+        </aside>
+
+        <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
           <a
             href="/"
             onClick={(event) => {

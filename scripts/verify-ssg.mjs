@@ -32,8 +32,9 @@ const requiredRoutes = [
   'index.html',
   'follow/index.html',
   'stories/index.html',
-  'stories/rural-school-bus-programme-debate/index.html',
-  'stories/cham-mek-dem-hear-we-gun-debate/index.html',
+  'stories/ep1-rural-school-bus-programme/index.html',
+  'stories/ep2-cham-im-done-protest-or-line-too-far/index.html',
+  'stories/info-corner-police-body-cameras/index.html',
 ]
 
 const errors = []
@@ -89,8 +90,9 @@ if (!existsSync(resolve(distDir, 'sitemap.xml'))) {
     'https://yaadcourt.com/',
     'https://yaadcourt.com/follow',
     'https://yaadcourt.com/stories',
-    'https://yaadcourt.com/stories/rural-school-bus-programme-debate',
-    'https://yaadcourt.com/stories/cham-mek-dem-hear-we-gun-debate',
+    'https://yaadcourt.com/stories/ep1-rural-school-bus-programme',
+    'https://yaadcourt.com/stories/ep2-cham-im-done-protest-or-line-too-far',
+    'https://yaadcourt.com/stories/info-corner-police-body-cameras',
   ]) {
     if (!sitemap.includes(`<loc>${needle}</loc>`)) {
       errors.push(`sitemap.xml missing ${needle}`)

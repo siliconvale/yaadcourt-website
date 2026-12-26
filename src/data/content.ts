@@ -53,6 +53,8 @@ export const SHOW = {
   schedule: 'Sundays & Thursdays · 6 PM JA',
   scheduleLong: 'Sundays & Thursdays at 6:00 PM JA',
   youtubeChannel: 'https://www.youtube.com/@YaadCourt',
+  contactEmail: 'yaadcourt@gmail.com',
+  contactMailto: 'mailto:yaadcourt@gmail.com',
   caseEmail:
     'mailto:yaadcourt@gmail.com?subject=Yaad%20Court%20Case%20Submission',
   disclaimer:

@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react'
 import type { EpisodeFilter, PlayableVideo } from '../data/content'
 import { DOCKET, VIDEOS } from '../data/content'
-import { getStoryByEpisodeNumber, storyPath } from '../data/stories'
+import {
+  getStoryByEpisodeNumber,
+  getStoryByYoutubeId,
+  storyPath,
+} from '../data/stories'
 import { useReveal } from '../hooks/useReveal'
 import { navigate } from '../lib/routing'
 
@@ -82,9 +86,11 @@ export function EpisodeGuide({ onWatch }: EpisodeGuideProps) {
                 video.kind === 'episode'
                   ? Number.parseInt(video.label.replace(/\D+/g, ''), 10)
                   : NaN
-              const matchingStory = Number.isFinite(episodeNumber)
-                ? getStoryByEpisodeNumber(episodeNumber)
-                : undefined
+              const matchingStory =
+                getStoryByYoutubeId(video.youtubeId) ??
+                (Number.isFinite(episodeNumber)
+                  ? getStoryByEpisodeNumber(episodeNumber)
+                  : undefined)
 
               return (
                 <article

@@ -159,8 +159,8 @@ describe('Yaad Court verified content integrity', () => {
     expect(isFollowPath('/')).toBe(false)
     expect(normalizePath('/stories')).toBe('/stories')
     expect(isStoriesIndexPath('/stories/')).toBe(true)
-    expect(getStorySlugFromPath('/stories/rural-school-bus-programme-debate')).toBe(
-      'rural-school-bus-programme-debate',
+    expect(getStorySlugFromPath('/stories/ep1-rural-school-bus-programme')).toBe(
+      'ep1-rural-school-bus-programme',
     )
     expect(NAV_LINKS.some((link) => link.href === '/stories' && link.label === 'Stories')).toBe(
       true,
@@ -250,6 +250,9 @@ describe('Yaad Court verified content integrity', () => {
     expect(SHOW.disclaimer).toContain('balanced, non-partisan commentary')
     expect(SHOW.credits).toContain('Desmond Campbell')
     expect(SHOW.schedule).toBe('Sundays & Thursdays · 6 PM JA')
+    expect(SHOW.contactEmail).toBe('yaadcourt@gmail.com')
+    expect(SHOW.contactMailto).toBe('mailto:yaadcourt@gmail.com')
+    expect(SHOW.caseEmail).toContain('yaadcourt@gmail.com')
   })
 })
 

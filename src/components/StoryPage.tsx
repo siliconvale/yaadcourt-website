@@ -21,6 +21,24 @@ function formatDate(iso: string): string {
   }).format(new Date(`${iso}T12:00:00-05:00`))
 }
 
+function InlineMarkdown({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g)
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (part.startsWith('**') && part.endsWith('**')) {
+          return (
+            <strong key={index} className="font-semibold text-ink">
+              {part.slice(2, -2)}
+            </strong>
+          )
+        }
+        return <span key={index}>{part}</span>
+      })}
+    </>
+  )
+}
+
 export function StoryPage({ story }: StoryPageProps) {
   const [activeExhibit, setActiveExhibit] = useState<StoryExhibit | null>(null)
   const closeExhibit = useCallback(() => setActiveExhibit(null), [])
@@ -41,7 +59,9 @@ export function StoryPage({ story }: StoryPageProps) {
 
           <div className="mx-auto flex min-h-[70svh] max-w-4xl flex-col justify-end px-4 pb-12 pt-28 sm:px-6 sm:pb-16 lg:px-8">
             <p className="font-condensed text-sm font-semibold uppercase tracking-[0.28em] text-gold">
-              Ep. {story.episodeNumber} · {story.category}
+              {story.episodeNumber > 0
+                ? `Ep. ${story.episodeNumber} · ${story.category}`
+                : story.category}
             </p>
             <h1 className="mt-4 font-display text-[clamp(2.2rem,5.5vw,4rem)] uppercase leading-[1.05] text-ink text-balance break-words">
               {story.title}
@@ -77,7 +97,7 @@ export function StoryPage({ story }: StoryPageProps) {
                     key={`p-${index}`}
                     className="text-lg leading-relaxed text-ink break-words"
                   >
-                    {block.text}
+                    <InlineMarkdown text={block.text} />
                   </p>
                 )
               }
@@ -90,6 +110,58 @@ export function StoryPage({ story }: StoryPageProps) {
                   >
                     {block.text}
                   </h2>
+                )
+              }
+
+              if (block.type === 'subheading') {
+                return (
+                  <h3
+                    key={`sh-${index}`}
+                    className="pt-2 font-display text-2xl uppercase leading-tight text-ink break-words sm:text-3xl"
+                  >
+                    {block.text}
+                  </h3>
+                )
+              }
+
+              if (block.type === 'table') {
+                return (
+                  <div
+                    key={`table-${index}`}
+                    className="min-w-0 overflow-x-auto ring-1 ring-white/8"
+                  >
+                    <table className="w-full min-w-[28rem] border-collapse text-left text-sm sm:text-base">
+                      <thead className="bg-studio-lift">
+                        <tr>
+                          {block.headers.map((header) => (
+                            <th
+                              key={header}
+                              className="px-4 py-3 font-condensed text-xs font-semibold uppercase tracking-[0.18em] text-gold"
+                            >
+                              {header}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {block.rows.map((row, rowIndex) => (
+                          <tr
+                            key={`row-${rowIndex}`}
+                            className="border-t border-white/8 align-top"
+                          >
+                            {row.map((cell, cellIndex) => (
+                              <td
+                                key={`cell-${rowIndex}-${cellIndex}`}
+                                className="px-4 py-3 text-ink-muted break-words"
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )
               }
 
