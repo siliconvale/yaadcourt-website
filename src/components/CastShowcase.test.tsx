@@ -130,7 +130,7 @@ describe('CastShowcase mobile carousel', () => {
     expect(screen.getByTestId('cast-counter').textContent).toBe(`4 / ${CAST.length}`)
     expect(within(bio).getByRole('heading', { level: 3 }).textContent).toBe(CAST[3]?.name)
     expect(bio.textContent).toContain(CAST[3]?.note ?? '')
-    expect(screen.getByTestId('cast-dot-3').getAttribute('aria-current')).toBe('true')
+    expect(screen.getByTestId('cast-dot-3').getAttribute('aria-selected')).toBe('true')
 
     fireEvent.click(prev)
     expect(screen.getByTestId('cast-counter').textContent).toBe(`3 / ${CAST.length}`)

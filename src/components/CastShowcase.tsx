@@ -143,7 +143,7 @@ function MobileCastCarousel({
       <div className="relative min-w-0">
         <div
           ref={scrollerRef}
-          className="cast-carousel-scroll flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain scroll-px-[14%] px-[14%] pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="cast-carousel-scroll flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain scroll-px-[14%] px-[14%] py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="region"
           aria-roledescription="carousel"
           aria-label="Cast portraits"
@@ -167,7 +167,7 @@ function MobileCastCarousel({
                 data-cast-slide
                 data-cast-id={member.id}
                 onClick={() => goTo(index)}
-                className={`relative w-[64%] max-w-[12.75rem] shrink-0 snap-center overflow-hidden text-left transition ${
+                className={`relative w-[64%] max-w-[12.75rem] shrink-0 snap-center text-left transition ${
                   selected ? 'ring-2 ring-gold' : 'ring-1 ring-white/10'
                 }`}
                 aria-label={`${member.name}, ${member.role}`}
@@ -217,7 +217,7 @@ function MobileCastCarousel({
           >
             {activeIndex + 1} / {total}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-1.5" role="tablist" aria-label="Cast members">
+          <div className="flex flex-wrap items-center justify-center gap-0.5" role="tablist" aria-label="Cast members">
             {CAST.map((member, index) => {
               const selected = index === activeIndex
               return (
@@ -226,13 +226,18 @@ function MobileCastCarousel({
                   type="button"
                   role="tab"
                   aria-label={`Show ${member.name}`}
-                  aria-current={selected ? 'true' : undefined}
+                  aria-selected={selected}
                   onClick={() => goTo(index)}
-                  className={`h-2 w-2 rounded-full transition ${
-                    selected ? 'bg-gold scale-110' : 'bg-white/25 hover:bg-white/45'
-                  }`}
+                  className="group flex h-7 w-7 items-center justify-center"
                   data-testid={`cast-dot-${index}`}
-                />
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full transition ${
+                      selected ? 'scale-110 bg-gold' : 'bg-white/25 group-hover:bg-white/45'
+                    }`}
+                  />
+                </button>
               )
             })}
           </div>
