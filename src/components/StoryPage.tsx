@@ -1,5 +1,6 @@
 import type { Story, StoryExhibit } from '../data/stories'
 import {
+  getStoryAuthor,
   youtubeEmbedUrlQuiet,
   youtubeShortEmbedUrl,
 } from '../data/stories'
@@ -65,7 +66,8 @@ export function StoryPage({ story, onOpenExhibit }: StoryPageProps) {
             {story.subtitle}
           </p>
           <p className="mt-6 font-condensed text-sm font-semibold uppercase tracking-[0.18em] text-ink-muted">
-            {story.byline} · {formatDate(story.publishedAt)} · {story.readTimeMinutes} min read
+            By {getStoryAuthor(story)} · {formatDate(story.publishedAt)} ·{' '}
+            {story.readTimeMinutes} min read
           </p>
         </div>
       </header>
@@ -169,9 +171,9 @@ export function StoryPage({ story, onOpenExhibit }: StoryPageProps) {
                     <p className="font-display text-2xl uppercase leading-snug text-ink break-words sm:text-3xl">
                       {block.text}
                     </p>
-                    {block.attribution ? (
+                    {block.attribution?.trim() ? (
                       <cite className="mt-3 block font-condensed text-sm font-semibold not-italic uppercase tracking-[0.18em] text-gold">
-                        — {block.attribution}
+                        — {block.attribution.trim()}
                       </cite>
                     ) : null}
                   </blockquote>

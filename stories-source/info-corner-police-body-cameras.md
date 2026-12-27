@@ -53,8 +53,6 @@ Trinidad and Tobago bought 1,192 body cameras from 2021 to 2023. By September 20
 ## The takeaway
 
 > "Cameras alone are not enough: footage must be recorded, stored and independently reviewable."
->
-> — Yaad Court Info Corner host
 
 The comparison strip closes on the same test for every country: recorded, stored, and open to independent review. The segment then points viewers to Episode 3, "271 Killed by Police — Is This Really a Safer Jamaica?"
 

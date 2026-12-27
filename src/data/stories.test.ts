@@ -5,9 +5,11 @@ import { VIDEOS } from './content'
 import {
   STORIES,
   getPublishedStories,
+  getStoryAuthor,
   getStoryByEpisodeNumber,
   getStoryBySlug,
   getStoryByYoutubeId,
+  storyAuthorJsonLd,
   storyPath,
 } from './stories'
 
@@ -122,5 +124,47 @@ describe('Yaad Court stories content', () => {
     expect(guide).toContain('src/data/stories.ts')
     expect(guide).toContain('Verified facts only')
     expect(guide).not.toMatch(/\bseasons?\b/i)
+  })
+
+  it('does not attribute pull-quotes to an Info Corner Host', () => {
+    const attributions = STORIES.flatMap((story) =>
+      story.blocks
+        .filter(
+          (block): block is Extract<(typeof story.blocks)[number], { type: 'pullquote' }> =>
+            block.type === 'pullquote',
+        )
+        .map((block) => block.attribution ?? ''),
+    )
+    const blob = attributions.join('\n')
+    expect(blob).not.toMatch(/Info Corner Host/i)
+    expect(blob).not.toMatch(/\bHost\b/i)
+    expect(collectStrings(STORIES).join('\n')).not.toMatch(/Yaad Court Info Corner host/i)
+  })
+
+  it('bylines all three published stories as Brandon Pruitt', () => {
+    expect(STORIES).toHaveLength(3)
+    for (const story of STORIES) {
+      expect(story.author).toBe('Brandon Pruitt')
+      expect(getStoryAuthor(story)).toBe('Brandon Pruitt')
+      expect(storyAuthorJsonLd(story)).toEqual({
+        '@type': 'Person',
+        name: 'Brandon Pruitt',
+      })
+    }
+  })
+
+  it('falls back to Editorial when a story has no author name', () => {
+    expect(getStoryAuthor({})).toBe('Editorial')
+    expect(getStoryAuthor({ author: '' })).toBe('Editorial')
+    expect(getStoryAuthor({ author: '   ' })).toBe('Editorial')
+    expect(getStoryAuthor({ author: undefined })).toBe('Editorial')
+    expect(storyAuthorJsonLd({})).toEqual({
+      '@type': 'Organization',
+      name: 'Yaad Court Editorial',
+    })
+    expect(storyAuthorJsonLd({ author: '  ' })).toEqual({
+      '@type': 'Organization',
+      name: 'Yaad Court Editorial',
+    })
   })
 })

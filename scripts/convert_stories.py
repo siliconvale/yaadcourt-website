@@ -203,13 +203,13 @@ def parse_body(body: str, cfg: dict) -> list[dict]:
             joined = "\n".join(quote_lines).strip()
             attr_m = re.match(r'^([\s\S]*?)\n—\s*(.+)$', joined)
             if attr_m:
-                blocks.append(
-                    {
-                        "type": "pullquote",
-                        "text": attr_m.group(1).strip().strip('"'),
-                        "attribution": attr_m.group(2).strip(),
-                    }
-                )
+                text = attr_m.group(1).strip().strip('"')
+                attribution = attr_m.group(2).strip()
+                block: dict = {"type": "pullquote", "text": text}
+                # Omit empty attributions so the cite/dash line is not rendered.
+                if attribution:
+                    block["attribution"] = attribution
+                blocks.append(block)
             else:
                 blocks.append({"type": "pullquote", "text": joined.strip('"')})
             continue
@@ -278,7 +278,7 @@ def build_story(slug: str, cfg: dict) -> dict:
         "episodeNumber": cfg["episodeNumber"],
         "publishedAt": cfg["publishedAt"],
         "readTimeMinutes": cfg["readTimeMinutes"],
-        "byline": "Brandon Pruitt · Yaad Court Editorial",
+        "author": "Brandon Pruitt",
         "category": cfg["category"],
         "tags": cfg["tags"],
         "heroImage": cfg["heroImage"],
@@ -324,7 +324,8 @@ export interface Story {
   episodeNumber: number
   publishedAt: string
   readTimeMinutes: number
-  byline: string
+  /** Named author; omit or blank to fall back to Editorial. */
+  author?: string
   category: string
   tags: string[]
   heroImage: string
@@ -341,6 +342,23 @@ export const SITE_ORIGIN = 'https://yaadcourt.com' as const
 '''
 
 FOOTER = '''
+/** Display byline name; blank/missing author falls back to Editorial. */
+export function getStoryAuthor(story: Pick<Story, 'author'>): string {
+  return story.author?.trim() || 'Editorial'
+}
+
+/** Article JSON-LD author: Person when named, Organization when Editorial fallback. */
+export function storyAuthorJsonLd(story: Pick<Story, 'author'>): {
+  '@type': 'Person' | 'Organization'
+  name: string
+} {
+  const name = story.author?.trim()
+  if (name) {
+    return { '@type': 'Person', name }
+  }
+  return { '@type': 'Organization', name: 'Yaad Court Editorial' }
+}
+
 export function getPublishedStories(): Story[] {
   return [...STORIES].sort((a, b) => {
     if (a.publishedAt === b.publishedAt) return b.episodeNumber - a.episodeNumber

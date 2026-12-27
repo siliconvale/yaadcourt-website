@@ -31,7 +31,8 @@ export interface Story {
   episodeNumber: number
   publishedAt: string
   readTimeMinutes: number
-  byline: string
+  /** Named author; omit or blank to fall back to Editorial. */
+  author?: string
   category: string
   tags: string[]
   heroImage: string
@@ -53,7 +54,7 @@ export const STORIES: Story[] = [
     episodeNumber: 1,
     publishedAt: '2026-12-20',
     readTimeMinutes: 12,
-    byline: 'Brandon Pruitt · Yaad Court Editorial',
+    author: 'Brandon Pruitt',
     category: 'National Debate',
     tags: [
       'education',
@@ -368,7 +369,7 @@ export const STORIES: Story[] = [
     episodeNumber: 2,
     publishedAt: '2026-12-24',
     readTimeMinutes: 16,
-    byline: 'Brandon Pruitt · Yaad Court Editorial',
+    author: 'Brandon Pruitt',
     category: 'National Debate',
     tags: [
       'dancehall',
@@ -699,7 +700,7 @@ export const STORIES: Story[] = [
     episodeNumber: 0,
     publishedAt: '2026-12-26',
     readTimeMinutes: 8,
-    byline: 'Brandon Pruitt · Yaad Court Editorial',
+    author: 'Brandon Pruitt',
     category: 'Info Corner',
     tags: [
       'police',
@@ -792,7 +793,6 @@ export const STORIES: Story[] = [
       {
         type: 'pullquote',
         text: 'Cameras alone are not enough: footage must be recorded, stored and independently reviewable.',
-        attribution: 'Yaad Court Info Corner host',
       },
       {
         type: 'paragraph',
@@ -962,6 +962,23 @@ export const STORIES: Story[] = [
     ],
   },
 ]
+
+/** Display byline name; blank/missing author falls back to Editorial. */
+export function getStoryAuthor(story: Pick<Story, 'author'>): string {
+  return story.author?.trim() || 'Editorial'
+}
+
+/** Article JSON-LD author: Person when named, Organization when Editorial fallback. */
+export function storyAuthorJsonLd(story: Pick<Story, 'author'>): {
+  '@type': 'Person' | 'Organization'
+  name: string
+} {
+  const name = story.author?.trim()
+  if (name) {
+    return { '@type': 'Person', name }
+  }
+  return { '@type': 'Organization', name: 'Yaad Court Editorial' }
+}
 
 export function getPublishedStories(): Story[] {
   return [...STORIES].sort((a, b) => {

@@ -1,5 +1,5 @@
 import type { Story } from '../data/stories'
-import { SITE_ORIGIN } from '../data/stories'
+import { SITE_ORIGIN, storyAuthorJsonLd } from '../data/stories'
 import { SHOW, SOCIALS } from '../data/content'
 
 export interface RouteSeo {
@@ -159,7 +159,7 @@ export function storySeo(story: Story): RouteSeo {
         description: story.seoDescription,
         image: [image],
         datePublished: story.publishedAt,
-        author: { '@type': 'Organization', name: story.byline },
+        author: storyAuthorJsonLd(story),
         publisher: {
           '@type': 'Organization',
           name: SHOW.title,
