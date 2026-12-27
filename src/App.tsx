@@ -119,7 +119,11 @@ export default function App({ initialPath = '/' }: AppProps) {
         inert={overlayOpen ? true : undefined}
         aria-hidden={overlayOpen ? true : undefined}
       >
-        <NavBar mobileOpen={mobileNavOpen} onMobileOpenChange={setMobileNavOpen} />
+        <NavBar
+          mobileOpen={mobileNavOpen}
+          onMobileOpenChange={setMobileNavOpen}
+          overlayHero={!onFollow && !onStoriesIndex && !onStory}
+        />
         <main className="min-w-0 overflow-x-clip">
           {mainContent}
           <SiteFooter />

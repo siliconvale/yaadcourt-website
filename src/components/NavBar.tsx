@@ -6,9 +6,15 @@ import { CloseIcon, MenuIcon } from './MenuIcons'
 interface NavBarProps {
   mobileOpen: boolean
   onMobileOpenChange: (open: boolean) => void
+  /** When true, rest at the top of `/` is transparent over the hero cover. */
+  overlayHero?: boolean
 }
 
-export function NavBar({ mobileOpen, onMobileOpenChange }: NavBarProps) {
+export function NavBar({
+  mobileOpen,
+  onMobileOpenChange,
+  overlayHero = false,
+}: NavBarProps) {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -38,11 +44,14 @@ export function NavBar({ mobileOpen, onMobileOpenChange }: NavBarProps) {
     navigate(homeSectionHref(href))
   }
 
+  // Transparent only over the home hero; frost on scroll; solid studio on inner pages.
   const headerSurface = mobileOpen
     ? 'bg-studio border-b border-white/8'
-    : scrolled
-      ? 'frost border-b border-white/8'
-      : 'bg-transparent'
+    : overlayHero && !scrolled
+      ? 'bg-transparent'
+      : scrolled
+        ? 'frost border-b border-white/8'
+        : 'bg-studio border-b border-white/8'
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 min-w-0 transition-colors duration-300 ${headerSurface}`}>

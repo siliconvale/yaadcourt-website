@@ -206,14 +206,14 @@ export const CAST: CastMember[] = [
     id: 'miss-joy',
     name: 'Miss Joy',
     role: 'Cross-Examiner',
-    note: '"The voice of the ground" — cuts through talking points with sharp Patois cross-examination.',
+    note: '"The voice of the ground" — cuts straight through talking points to ask what everyday Jamaicans actually feel.',
     portrait: '/assets/miss_joy_studio.jpg',
   },
   {
     id: 'mr-kent-blake',
     name: 'Mr. Kent Blake',
     role: 'Cross-Examiner',
-    note: 'Cross-examiner bringing the receipts — tests both sides with sourced public-record exhibits.',
+    note: 'Brings the receipts — tests both sides with sourced public-record exhibits.',
     portrait: '/assets/mr_kent_blake_studio.jpg',
   },
   {
