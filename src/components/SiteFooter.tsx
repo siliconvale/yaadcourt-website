@@ -1,5 +1,7 @@
 import { SHOW, SOCIALS } from '../data/content'
+import { SOCIAL_BRAND } from '../lib/socialBrand'
 import { navigate } from '../lib/routing'
+import { SocialPlatformIcon } from './SocialIcons'
 
 export function SiteFooter() {
   return (
@@ -51,19 +53,24 @@ export function SiteFooter() {
           >
             Open Socials
           </a>
-          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {SOCIALS.map((social) => (
-              <li key={social.id} className="min-w-0">
-                <a
-                  href={social.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block bg-white/5 px-3 py-3 text-center font-condensed text-sm font-semibold uppercase tracking-[0.14em] text-ink transition hover:bg-white/10 hover:text-gold"
-                >
-                  {social.label}
-                </a>
-              </li>
-            ))}
+          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="footer-socials">
+            {SOCIALS.map((social) => {
+              const brand = SOCIAL_BRAND[social.id]
+              return (
+                <li key={social.id} className="min-w-0">
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-testid={`footer-social-${social.id}`}
+                    className={`inline-flex w-full items-center justify-center gap-2 px-3 py-3 font-condensed text-sm font-semibold uppercase tracking-[0.14em] transition ${brand.ctaClass}`}
+                  >
+                    <SocialPlatformIcon id={social.id} className="h-4 w-4 shrink-0" />
+                    <span>{social.label}</span>
+                  </a>
+                </li>
+              )
+            })}
           </ul>
         </div>
       </div>

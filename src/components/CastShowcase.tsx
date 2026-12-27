@@ -23,37 +23,23 @@ function scrollCarouselToIndex(
 function CastBioPanel({ member }: { member: CastMember }) {
   return (
     <aside
-      className="frost relative min-w-0 overflow-hidden p-3.5 ring-1 ring-white/10 md:p-5 lg:p-7"
+      className="frost relative min-w-0 overflow-hidden p-3.5 ring-1 ring-white/10"
       data-testid="cast-bio-panel"
     >
-      <div className="absolute -right-10 -top-10 hidden h-40 w-40 rounded-full bg-gold/10 blur-3xl md:block" />
-      <div className="relative grid min-w-0 gap-3 md:grid-cols-[8.5rem_1fr] md:items-start md:gap-6">
-        {/* Portrait already fills the mobile carousel above — keep it for desktop only. */}
-        <div
-          className="hidden aspect-[3/4] max-w-[8.5rem] overflow-hidden bg-studio-lift md:block md:max-w-none"
-          data-testid="cast-bio-portrait"
-        >
-          <img
-            src={member.portrait}
-            alt=""
-            className="h-full w-full object-cover object-top"
-          />
-        </div>
-        <div className="min-w-0">
-          <p className="font-condensed text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-gold md:text-sm md:tracking-[0.24em]">
-            Broadcast Dossier
-          </p>
-          <h3 className="mt-1 font-display text-xl uppercase leading-tight text-ink break-words md:mt-2 md:text-3xl lg:text-4xl">
-            {member.name}
-          </h3>
-          <p className="mt-1 font-condensed text-sm font-semibold uppercase tracking-[0.14em] text-ink-muted md:mt-2 md:text-base md:tracking-[0.16em]">
-            {member.role}
-          </p>
-          <div className="mt-2.5 h-px w-20 gold-rule md:mt-4 md:w-24" />
-          <p className="mt-2.5 text-[0.95rem] leading-snug text-ink/90 break-words md:mt-4 md:text-lg md:leading-relaxed">
-            {member.note}
-          </p>
-        </div>
+      <div className="relative min-w-0">
+        <p className="font-condensed text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-gold">
+          Broadcast Dossier
+        </p>
+        <h3 className="mt-1 font-display text-xl uppercase leading-tight text-ink break-words">
+          {member.name}
+        </h3>
+        <p className="mt-1 font-condensed text-sm font-semibold uppercase tracking-[0.14em] text-ink-muted">
+          {member.role}
+        </p>
+        <div className="mt-2.5 h-px w-20 gold-rule" />
+        <p className="mt-2.5 text-[0.95rem] leading-snug text-ink/90 break-words">
+          {member.note}
+        </p>
       </div>
     </aside>
   )
@@ -143,7 +129,7 @@ function MobileCastCarousel({
       <div className="relative min-w-0">
         <div
           ref={scrollerRef}
-          className="cast-carousel-scroll flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain scroll-px-[14%] px-[14%] pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="cast-carousel-scroll flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain scroll-px-[14%] px-[14%] py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="region"
           aria-roledescription="carousel"
           aria-label="Cast portraits"
@@ -167,7 +153,7 @@ function MobileCastCarousel({
                 data-cast-slide
                 data-cast-id={member.id}
                 onClick={() => goTo(index)}
-                className={`relative w-[64%] max-w-[12.75rem] shrink-0 snap-center overflow-hidden text-left transition ${
+                className={`relative w-[64%] max-w-[12.75rem] shrink-0 snap-center text-left transition ${
                   selected ? 'ring-2 ring-gold' : 'ring-1 ring-white/10'
                 }`}
                 aria-label={`${member.name}, ${member.role}`}
@@ -217,7 +203,7 @@ function MobileCastCarousel({
           >
             {activeIndex + 1} / {total}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-1.5" role="tablist" aria-label="Cast members">
+          <div className="flex flex-wrap items-center justify-center gap-0.5" role="tablist" aria-label="Cast members">
             {CAST.map((member, index) => {
               const selected = index === activeIndex
               return (
@@ -226,13 +212,18 @@ function MobileCastCarousel({
                   type="button"
                   role="tab"
                   aria-label={`Show ${member.name}`}
-                  aria-current={selected ? 'true' : undefined}
+                  aria-selected={selected}
                   onClick={() => goTo(index)}
-                  className={`h-2 w-2 rounded-full transition ${
-                    selected ? 'bg-gold scale-110' : 'bg-white/25 hover:bg-white/45'
-                  }`}
+                  className="group flex h-7 w-7 items-center justify-center"
                   data-testid={`cast-dot-${index}`}
-                />
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full transition ${
+                      selected ? 'scale-110 bg-gold' : 'bg-white/25 group-hover:bg-white/45'
+                    }`}
+                  />
+                </button>
               )
             })}
           </div>
@@ -286,7 +277,6 @@ export function CastShowcase() {
     0,
     CAST.findIndex((member) => member.id === activeId),
   )
-  const active = CAST[activeIndex] ?? CAST[0]
 
   return (
     <section
@@ -308,8 +298,8 @@ export function CastShowcase() {
             broadcast dossier below.
           </p>
           <p className="mt-3 hidden max-w-2xl text-base text-ink-muted break-words sm:text-lg md:block">
-            Recurring characters. Real Jamaican disputes. Select a portrait to open the broadcast
-            dossier.
+            Recurring characters. Real Jamaican disputes. Meet the bench and the floor — every
+            dossier is on the card.
           </p>
         </div>
 
@@ -323,45 +313,36 @@ export function CastShowcase() {
 
         <div className="mt-8 hidden min-w-0 md:block" data-testid="desktop-cast-grid">
           <div className="flex min-w-0 flex-wrap justify-center gap-3 sm:gap-4">
-            {CAST.map((member) => {
-              const selected = member.id === active.id
-              return (
-                <button
-                  key={member.id}
-                  type="button"
-                  onClick={() => setActiveId(member.id)}
-                  className={`group relative w-[calc((100%-0.75rem)/2)] min-w-0 overflow-hidden text-left transition sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)] ${
-                    selected ? 'ring-2 ring-gold' : 'ring-1 ring-white/8 hover:ring-white/20'
-                  }`}
-                  aria-pressed={selected}
-                >
-                  <div className="aspect-[3/4] overflow-hidden bg-studio-lift">
-                    <img
-                      src={member.portrait}
-                      alt={member.name}
-                      className={`h-full w-full object-cover object-top transition duration-700 ${
-                        selected ? 'scale-105' : 'group-hover:scale-105'
-                      }`}
-                    />
-                  </div>
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-studio-deep via-studio-deep/70 to-transparent px-2 pb-2.5 pt-8 sm:px-2.5 sm:pb-3 sm:pt-10">
-                    <p className="truncate font-condensed text-[0.62rem] font-semibold uppercase tracking-[0.11em] text-gold sm:text-[0.7rem] sm:tracking-[0.13em]">
-                      {member.role}
-                    </p>
-                    <p className="mt-0.5 font-display text-[clamp(0.72rem,1.55vw,0.98rem)] uppercase leading-none tracking-[0.01em] text-ink whitespace-nowrap">
-                      {member.name}
-                    </p>
-                  </div>
-                </button>
-              )
-            })}
+            {CAST.map((member) => (
+              <article
+                key={member.id}
+                data-testid={`desktop-cast-card-${member.id}`}
+                className="group flex w-[calc((100%-0.75rem)/2)] min-w-0 flex-col overflow-hidden bg-studio-lift/40 ring-1 ring-white/8 transition hover:ring-white/20 sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]"
+              >
+                <div className="aspect-[3/4] overflow-hidden bg-studio-lift">
+                  <img
+                    src={member.portrait}
+                    alt={member.name}
+                    className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col border-t border-white/8 bg-studio-deep/90 px-3 py-3 sm:px-3.5 sm:py-3.5">
+                  <p className="truncate font-condensed text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-gold sm:text-[0.72rem] sm:tracking-[0.13em]">
+                    {member.role}
+                  </p>
+                  <h3 className="mt-1 font-display text-[clamp(0.78rem,1.45vw,1.05rem)] uppercase leading-none tracking-[0.01em] text-ink whitespace-nowrap">
+                    {member.name}
+                  </h3>
+                  <p
+                    className="mt-2.5 text-[0.82rem] leading-snug text-ink/85 break-words sm:text-[0.88rem] sm:leading-snug"
+                    data-testid={`desktop-cast-bio-${member.id}`}
+                  >
+                    {member.note}
+                  </p>
+                </div>
+              </article>
+            ))}
           </div>
-
-          {active ? (
-            <div className="mt-6 sm:mt-8" aria-live="polite" aria-atomic="true">
-              <CastBioPanel member={active} />
-            </div>
-          ) : null}
         </div>
       </div>
     </section>

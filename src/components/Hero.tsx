@@ -10,28 +10,39 @@ export function Hero({ featured, onWatch }: HeroProps) {
   return (
     <section
       id="top"
-      className="relative isolate min-h-[100svh] min-w-0 overflow-x-clip bg-studio-deep"
+      className="relative isolate min-w-0 overflow-x-clip bg-studio-deep"
+      data-testid="hero"
     >
-      <div className="absolute inset-0 -z-20 overflow-hidden">
-        <img
-          src="/assets/cast_studio_group_6cast.jpg"
-          alt="Yaad Court studio group portrait of the cast"
-          className="ambient-drift h-full w-full object-cover object-top"
-        />
-      </div>
-
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-studio-deep via-studio-deep/50 to-studio-deep/20" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-studio-deep/88 via-studio-deep/35 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-studio-deep to-transparent" />
-      <div className="ambient-pulse pointer-events-none absolute -left-24 top-24 -z-10 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(235,210,121,0.08),_transparent_55%)]" />
+      <div className="ambient-pulse pointer-events-none absolute -left-24 top-32 -z-10 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-0 -z-10 h-80 w-80 rounded-full bg-emerald/15 blur-3xl" />
 
-      <div className="mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-end px-4 pb-10 pt-28 sm:px-6 sm:pb-14 lg:px-8 lg:pb-16">
-        <div className="min-w-0 max-w-3xl lg:max-w-5xl xl:max-w-6xl">
+      <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-24 sm:px-6 sm:pb-14 sm:pt-28 lg:px-8 lg:pb-16">
+        <div
+          className="relative mx-auto w-full max-w-6xl min-w-0"
+          data-testid="hero-cast-group"
+        >
+          <div className="relative bg-[#0D1218]">
+            <img
+              src="/assets/cast_studio_group_6cast.jpg"
+              alt="Yaad Court studio group portrait of the cast — Miss Joy, Simone Grant, Judge Barrington Reid, Devon Clarke, Keisha Brown, and Mr. Kent Blake"
+              className="block h-auto w-full object-contain"
+              width={1280}
+              height={720}
+            />
+            {/* Soft studio (#0D1218) edge blends so the wide 6-cast frame sits cleanly in the hero. */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[#0D1218] to-transparent sm:h-12 md:h-16" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0D1218] to-transparent sm:h-14 md:h-20" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[#0D1218] to-transparent sm:w-8 md:w-12" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[#0D1218] to-transparent sm:w-8 md:w-12" />
+          </div>
+        </div>
+
+        <div className="mx-auto mt-6 min-w-0 max-w-3xl sm:mt-8 lg:max-w-5xl xl:max-w-6xl">
           <img
             src="/assets/logo_v4_gavel.png"
             alt="Yaad Court"
-            className="mb-7 h-auto w-[min(100%,22rem)] drop-shadow-[0_18px_40px_rgba(0,0,0,0.55)] sm:w-[min(100%,26rem)]"
+            className="mb-6 h-auto w-[min(100%,20rem)] drop-shadow-[0_18px_40px_rgba(0,0,0,0.55)] sm:mb-7 sm:w-[min(100%,26rem)]"
           />
 
           <p className="sr-only">{SHOW.title}</p>
@@ -40,11 +51,11 @@ export function Hero({ featured, onWatch }: HeroProps) {
             {SHOW.headline}
           </h1>
 
-          <p className="mt-6 max-w-none text-[clamp(1.2rem,2.8vw,1.65rem)] font-medium leading-snug tracking-[-0.01em] text-ink break-words text-balance lg:max-w-4xl xl:max-w-5xl">
+          <p className="mt-5 max-w-none text-[clamp(1.15rem,2.8vw,1.65rem)] font-medium leading-snug tracking-[-0.01em] text-ink break-words text-balance sm:mt-6 lg:max-w-4xl xl:max-w-5xl">
             {SHOW.subhead}
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
             <button
               type="button"
               onClick={() => onWatch(featured)}
@@ -72,7 +83,7 @@ export function Hero({ featured, onWatch }: HeroProps) {
         <button
           type="button"
           onClick={() => onWatch(featured)}
-          className="frost group mt-10 w-full max-w-xl min-w-0 overflow-hidden text-left ring-1 ring-white/10 transition hover:ring-gold/35"
+          className="frost group mt-8 w-full max-w-xl min-w-0 overflow-hidden text-left ring-1 ring-white/10 transition hover:ring-gold/35 sm:mt-10"
           aria-label={`Open cinema theater for ${featured.title}`}
         >
           <div className="grid min-w-0 grid-cols-1 sm:grid-cols-[7.5rem_1fr]">
