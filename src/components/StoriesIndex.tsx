@@ -1,4 +1,4 @@
-import { getPublishedStories, storyPath } from '../data/stories'
+import { getPublishedStories, getStoryAuthor, storyPath } from '../data/stories'
 import { navigate } from '../lib/routing'
 
 function formatDate(iso: string): string {
@@ -54,8 +54,8 @@ export function StoriesIndex() {
                 </div>
                 <div className="mt-5 min-w-0">
                   <p className="font-condensed text-xs font-semibold uppercase tracking-[0.22em] text-gold">
-                    {story.category} · {formatDate(story.publishedAt)} · {story.readTimeMinutes} min
-                    read
+                    By {getStoryAuthor(story)} · {story.category} ·{' '}
+                    {formatDate(story.publishedAt)} · {story.readTimeMinutes} min read
                   </p>
                   <h2 className="mt-2 font-display text-2xl uppercase leading-tight text-ink break-words sm:text-3xl">
                     {story.title}

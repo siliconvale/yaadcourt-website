@@ -10,7 +10,7 @@ Source drafts and exhibit packs can be converted with `python3 scripts/convert_s
 
 Each story needs:
 
-- **Metadata:** `slug`, `title`, `subtitle`, `episodeNumber`, `publishedAt` (`YYYY-MM-DD`), `readTimeMinutes`, `byline`, `category`, `tags`, `heroImage`, `heroAlt`, `seoTitle`, `seoDescription`, `youtubeVideoId`, `shorts`
+- **Metadata:** `slug`, `title`, `subtitle`, `episodeNumber`, `publishedAt` (`YYYY-MM-DD`), `readTimeMinutes`, optional `author` (falls back to `Editorial` via `getStoryAuthor`), `category`, `tags`, `heroImage`, `heroAlt`, `seoTitle`, `seoDescription`, `youtubeVideoId`, `shorts`
 - **Blocks:** ordered rich content (`paragraph`, `heading`, `subheading`, `pullquote`, `caseBrief`, `table`, `exhibits`, `youtubeEpisode`, `youtubeShorts`)
 
 ## Rules
