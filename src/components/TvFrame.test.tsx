@@ -57,21 +57,47 @@ describe('TvFrame', () => {
 })
 
 describe('CinemaModal + TvFrame', () => {
-  it('wraps the theater iframe in a compact flat-screen TV frame', () => {
+  it('wraps landscape episodes in a compact 16:9 flat-screen TV frame', () => {
     const featured = VIDEOS.find((video) => video.featured) ?? VIDEOS[0]
     expect(featured).toBeTruthy()
+    expect(featured!.kind).not.toBe('short')
 
     render(<CinemaModal video={featured!} onClose={vi.fn()} />)
 
     const frame = screen.getByTestId('tv-frame')
+    expect(frame.getAttribute('data-aspect')).toBe('landscape')
     expect(frame.getAttribute('data-stand')).toBe('compact')
     expect(screen.getByTestId('tv-frame-stand')).toBeTruthy()
+    expect(frame.className).toContain('max-w-[min(100%,calc((100dvh-21rem)*16/9))]')
+
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.className).toContain('max-h-[calc(100dvh-2rem)]')
+    expect(dialog.className).toContain('overflow-y-auto')
 
     const iframe = screen.getByTitle(featured!.title)
     expect(frame.contains(iframe)).toBe(true)
     expect(iframe.getAttribute('src')).toContain(featured!.youtubeId)
     expect(iframe.getAttribute('allow')).toContain('autoplay')
     expect(iframe.hasAttribute('allowFullscreen')).toBe(true)
+  })
+
+  it('wraps Shorts in a portrait TV frame with no pedestal stand', () => {
+    const short = VIDEOS.find((video) => video.kind === 'short')
+    expect(short).toBeTruthy()
+
+    render(<CinemaModal video={short!} onClose={vi.fn()} />)
+
+    const frame = screen.getByTestId('tv-frame')
+    expect(frame.getAttribute('data-aspect')).toBe('portrait')
+    expect(frame.getAttribute('data-stand')).toBe('none')
+    expect(screen.queryByTestId('tv-frame-stand')).toBeNull()
+    expect(frame.className).toContain(
+      'max-w-[min(300px,calc((100dvh-20rem)*9/16))]',
+    )
+
+    const iframe = screen.getByTitle(short!.title)
+    expect(frame.contains(iframe)).toBe(true)
+    expect(iframe.getAttribute('src')).toContain(short!.youtubeId)
   })
 })
 
