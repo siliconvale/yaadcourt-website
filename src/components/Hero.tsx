@@ -51,9 +51,9 @@ export function Hero({ featured, onWatch }: HeroProps) {
       <div className="pointer-events-none absolute bottom-0 right-0 -z-10 h-80 w-80 rounded-full bg-emerald/15 blur-3xl" />
 
       <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-7xl flex-col px-4 pb-8 pt-[max(6.5rem,calc(56.25vw-3.5rem))] sm:px-6 sm:pb-12 md:px-6 md:pb-10 md:pt-0 lg:px-8 lg:pb-14">
-        {/* Desktop: keep the upper photo band clear so all 6 faces read, then seat copy in the feather. */}
+        {/* Desktop: clear Miss Joy's chin, then seat copy over her shoulder/chest in the feather. */}
         <div
-          className="hidden min-h-[min(34vh,calc(56.25vw*0.42))] flex-1 md:block lg:min-h-[min(38vh,calc(56.25vw*0.48))]"
+          className="hidden min-h-[min(52vh,calc(56.25vw*0.62))] flex-1 md:block lg:min-h-[min(52.5vh,calc(56.25vw*0.62))]"
           aria-hidden="true"
         />
 
@@ -61,24 +61,24 @@ export function Hero({ featured, onWatch }: HeroProps) {
           <img
             src="/assets/logo_v4_gavel.png"
             alt="Yaad Court"
-            className="mb-3 h-auto w-[min(100%,17rem)] drop-shadow-[0_18px_40px_rgba(0,0,0,0.55)] sm:mb-4 sm:w-[min(100%,19rem)] md:w-[min(100%,20rem)]"
+            className="mb-3 h-auto w-[min(100%,17rem)] drop-shadow-[0_18px_40px_rgba(0,0,0,0.55)] sm:mb-3.5 sm:w-[min(100%,19rem)] md:mb-2 md:w-[min(100%,14.75rem)]"
           />
 
           <p className="sr-only">{SHOW.title}</p>
 
-          <h1 className="max-w-none font-display text-[clamp(1.85rem,4.8vw,3.35rem)] uppercase leading-[1.12] text-ink text-balance break-words">
+          <h1 className="max-w-none font-display text-[clamp(1.85rem,4.8vw,3.35rem)] uppercase leading-[1.12] text-ink text-balance break-words md:text-[clamp(1.75rem,3.8vw,2.85rem)]">
             {SHOW.headline}
           </h1>
 
-          <p className="mt-3 max-w-none text-[clamp(1.05rem,2.2vw,1.35rem)] font-medium leading-snug tracking-[-0.01em] text-ink break-words text-balance sm:mt-4 lg:max-w-3xl xl:max-w-4xl">
+          <p className="mt-3 max-w-none text-[clamp(1.05rem,2.2vw,1.35rem)] font-medium leading-snug tracking-[-0.01em] text-ink break-words text-balance sm:mt-3.5 md:mt-2 md:text-[1.15rem] lg:max-w-3xl xl:max-w-4xl">
             {SHOW.subhead}
           </p>
 
-          <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:items-center">
+          <div className="mt-5 flex flex-col gap-3 sm:mt-5 sm:flex-row sm:items-center md:mt-3.5">
             <button
               type="button"
               onClick={() => onWatch(featured)}
-              className="inline-flex items-center justify-center gap-3 bg-gold px-6 py-3.5 font-condensed text-base font-bold uppercase tracking-[0.18em] text-studio-deep transition hover:bg-gold-deep hover:text-ink"
+              className="inline-flex items-center justify-center gap-3 bg-gold px-6 py-3.5 font-condensed text-base font-bold uppercase tracking-[0.18em] text-studio-deep transition hover:bg-gold-deep hover:text-ink md:py-2.5"
             >
               <span
                 aria-hidden="true"
@@ -88,13 +88,13 @@ export function Hero({ featured, onWatch }: HeroProps) {
             </button>
             <a
               href="#episodes"
-              className="inline-flex items-center justify-center border border-white/15 px-6 py-3.5 font-condensed text-base font-semibold uppercase tracking-[0.18em] text-ink transition hover:border-gold/50 hover:text-gold"
+              className="inline-flex items-center justify-center border border-white/15 px-6 py-3.5 font-condensed text-base font-semibold uppercase tracking-[0.18em] text-ink transition hover:border-gold/50 hover:text-gold md:py-2.5"
             >
               Episode Guide
             </a>
           </div>
 
-          <p className="mt-4 font-condensed text-sm font-semibold uppercase tracking-[0.22em] text-gold">
+          <p className="mt-4 font-condensed text-sm font-semibold uppercase tracking-[0.22em] text-gold md:mt-2.5">
             {SHOW.schedule}
           </p>
         </div>
