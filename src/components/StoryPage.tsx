@@ -6,6 +6,7 @@ import {
 } from '../data/stories'
 import { youtubeWatchUrl } from '../data/content'
 import { navigate } from '../lib/routing'
+import { TvFrame } from './TvFrame'
 
 interface StoryPageProps {
   story: Story
@@ -253,17 +254,16 @@ export function StoryPage({ story, onOpenExhibit }: StoryPageProps) {
               if (block.type === 'youtubeEpisode') {
                 return (
                   <section key={`ep-${index}`} className="space-y-4">
-                    <div className="relative aspect-video overflow-hidden bg-black ring-1 ring-white/10">
+                    <TvFrame aspect="landscape" stand="full" label="Episode television">
                       <iframe
                         title={block.title}
                         src={youtubeEmbedUrlQuiet(block.youtubeId)}
-                        className="absolute inset-0 h-full w-full"
                         allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         allowFullScreen
                         referrerPolicy="strict-origin-when-cross-origin"
                         loading="lazy"
                       />
-                    </div>
+                    </TvFrame>
                     <a
                       href={youtubeWatchUrl(block.youtubeId)}
                       target="_blank"
@@ -285,17 +285,20 @@ export function StoryPage({ story, onOpenExhibit }: StoryPageProps) {
                     <div className="grid min-w-0 gap-6 sm:grid-cols-2">
                       {block.items.map((short) => (
                         <figure key={short.id} className="min-w-0">
-                          <div className="relative mx-auto aspect-[9/16] max-w-[22rem] overflow-hidden bg-black ring-1 ring-white/10">
+                          <TvFrame
+                            aspect="portrait"
+                            stand="none"
+                            label={`${short.title} television`}
+                          >
                             <iframe
                               title={short.title}
                               src={youtubeShortEmbedUrl(short.youtubeId)}
-                              className="absolute inset-0 h-full w-full"
                               allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                               allowFullScreen
                               referrerPolicy="strict-origin-when-cross-origin"
                               loading="lazy"
                             />
-                          </div>
+                          </TvFrame>
                           <figcaption className="mt-3 text-center">
                             <p className="font-display text-lg uppercase leading-tight text-ink break-words">
                               {short.title}

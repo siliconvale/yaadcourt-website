@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import type { PlayableVideo } from '../data/content'
 import { youtubeEmbedUrl, youtubeWatchUrl } from '../data/content'
+import { TvFrame } from './TvFrame'
 
 interface CinemaModalProps {
   video: PlayableVideo | null
@@ -80,21 +81,23 @@ export function CinemaModal({ video, onClose }: CinemaModalProps) {
 
   if (!video) return null
 
+  const isShort = video.kind === 'short'
+
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-studio-deep/88 p-0 backdrop-blur-md sm:items-center sm:p-6"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-studio-deep/88 p-0 backdrop-blur-md sm:items-center sm:p-4 lg:p-6"
       role="presentation"
       onClick={onClose}
     >
       <div
         ref={dialogRef}
-        className="relative w-full min-w-0 max-w-5xl overflow-hidden bg-studio shadow-[0_40px_120px_rgba(0,0,0,0.65)] sm:rounded-sm"
+        className="relative flex w-full min-w-0 max-w-5xl max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto overscroll-contain bg-studio shadow-[0_40px_120px_rgba(0,0,0,0.65)] sm:rounded-sm"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-white/8 px-4 py-4 sm:px-6">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-white/8 px-4 py-3 sm:px-6 sm:py-4">
           <div className="min-w-0">
             <p className="font-condensed text-sm font-semibold uppercase tracking-[0.22em] text-gold">
               {video.label}
@@ -102,7 +105,7 @@ export function CinemaModal({ video, onClose }: CinemaModalProps) {
             </p>
             <h2
               id={titleId}
-              className="mt-1 font-display text-2xl uppercase leading-tight text-ink break-words sm:text-3xl"
+              className="mt-1 font-display text-xl uppercase leading-tight text-ink break-words sm:text-2xl lg:text-3xl"
             >
               {video.title}
             </h2>
@@ -118,27 +121,51 @@ export function CinemaModal({ video, onClose }: CinemaModalProps) {
           </button>
         </div>
 
-        <div className="relative aspect-video w-full bg-black">
-          <iframe
-            key={video.youtubeId}
-            title={video.title}
-            src={youtubeEmbedUrl(video.youtubeId)}
-            className="absolute inset-0 h-full w-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
+        <div className="flex min-h-0 justify-center bg-studio-deep/60 px-3 py-2.5 sm:px-5 sm:py-3">
+          {isShort ? (
+            <TvFrame
+              aspect="portrait"
+              stand="none"
+              label="Cinema theater television"
+              className="w-full max-w-[min(300px,calc((100dvh-20rem)*9/16))]"
+            >
+              <iframe
+                key={video.youtubeId}
+                title={video.title}
+                src={youtubeEmbedUrl(video.youtubeId)}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </TvFrame>
+          ) : (
+            <TvFrame
+              aspect="landscape"
+              stand="compact"
+              label="Cinema theater television"
+              className="w-full max-w-[min(100%,calc((100dvh-21rem)*16/9))]"
+            >
+              <iframe
+                key={video.youtubeId}
+                title={video.title}
+                src={youtubeEmbedUrl(video.youtubeId)}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </TvFrame>
+          )}
         </div>
 
-        <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="min-w-0 text-sm text-ink-muted break-words">
+        <div className="flex shrink-0 flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3.5">
+          <p className="min-w-0 text-sm text-ink-muted break-words sm:max-w-xl">
             Deliver your verdict after the arguments. Both sides heard. You decide.
           </p>
           <a
             href={youtubeWatchUrl(video.youtubeId)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex shrink-0 items-center justify-center bg-gold px-5 py-3 font-condensed text-sm font-bold uppercase tracking-[0.18em] text-studio-deep transition hover:bg-gold-deep hover:text-ink"
+            className="inline-flex shrink-0 items-center justify-center bg-gold px-5 py-2.5 font-condensed text-sm font-bold uppercase tracking-[0.18em] text-studio-deep transition hover:bg-gold-deep hover:text-ink sm:py-3"
           >
             Watch on YouTube / Deliver Your Verdict
           </a>
