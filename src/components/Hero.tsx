@@ -19,7 +19,7 @@ export function Hero({ featured, onWatch }: HeroProps) {
   return (
     <section
       id="top"
-      className="relative isolate min-h-[100svh] min-w-0 overflow-x-clip bg-[#0D1218] [--hero-scale:1.18] [--hero-head:0.255] [--hero-nav-gap:4.5rem] md:[--hero-scale:1.20] md:[--hero-nav-gap:5rem]"
+      className="relative isolate min-h-[100svh] min-w-0 overflow-x-clip bg-[#0D1218] [--hero-scale:1.18] [--hero-head:0.255] [--hero-nav-gap:4.5rem] [--hero-fade-from:0.42] [--hero-fade-mid:0.62] [--hero-fade-end:0.78] md:[--hero-scale:1.20] md:[--hero-nav-gap:5rem] md:[--hero-fade-from:0.48] md:[--hero-fade-mid:0.68] md:[--hero-fade-end:0.84] xl:[--hero-fade-from:0.88] xl:[--hero-fade-mid:0.95] xl:[--hero-fade-end:1]"
       data-testid="hero"
     >
       {/* True full-bleed cast cover from y=0, edge-to-edge — not a boxed image layer. */}
@@ -39,6 +39,37 @@ export function Hero({ featured, onWatch }: HeroProps) {
               transform: 'translateX(-50%)',
               // Lift so the ~25.5% head line lands at --hero-nav-gap below the viewport top.
               top: 'calc(var(--hero-nav-gap) - var(--hero-head) * var(--hero-scale) * 56.25vw)',
+              // Dissolve the photo itself before its hard bottom edge (white = visible for luminance masks).
+              // Mobile/tablet fade well above the crop; desktop only softens the very bottom.
+              WebkitMaskImage:
+                'linear-gradient(to bottom, #fff 0%, #fff calc(var(--hero-fade-from) * 100%), rgba(255,255,255,0.45) calc(var(--hero-fade-mid) * 100%), transparent calc(var(--hero-fade-end) * 100%))',
+              maskImage:
+                'linear-gradient(to bottom, #fff 0%, #fff calc(var(--hero-fade-from) * 100%), rgba(255,255,255,0.45) calc(var(--hero-fade-mid) * 100%), transparent calc(var(--hero-fade-end) * 100%))',
+              WebkitMaskSize: '100% 100%',
+              maskSize: '100% 100%',
+              WebkitMaskRepeat: 'no-repeat',
+              maskRepeat: 'no-repeat',
+            } as CSSProperties
+          }
+        />
+        {/*
+          Belt-and-suspenders: paint page bg over the photo's own lower box so the
+          crop edge is fully dissolved even if mask compositing differs by engine.
+        */}
+        <div
+          aria-hidden="true"
+          data-testid="hero-photo-dissolve"
+          className="absolute max-w-none"
+          style={
+            {
+              width: 'calc(var(--hero-scale) * 100vw)',
+              left: 'calc(50% - (0.51 - 0.5) * var(--hero-scale) * 100vw)',
+              transform: 'translateX(-50%)',
+              top: 'calc(var(--hero-nav-gap) - var(--hero-head) * var(--hero-scale) * 56.25vw + var(--hero-fade-from) * var(--hero-scale) * 56.25vw)',
+              height:
+                'calc((1 - var(--hero-fade-from)) * var(--hero-scale) * 56.25vw + 1px)',
+              background:
+                'linear-gradient(to bottom, rgba(13,18,24,0) 0%, rgba(13,18,24,0.55) 45%, #0D1218 82%, #0D1218 100%)',
             } as CSSProperties
           }
         />
