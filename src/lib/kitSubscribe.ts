@@ -28,7 +28,13 @@ export const FALLBACK_MESSAGE =
   'We could not finish signing you up from this page. Open the episode alerts form to complete it.'
 
 export const SERVER_ERROR_MESSAGE =
-  'Kit is having trouble right now. Please try again in a moment.'
+  'Signups are having trouble right now. Please try again in a moment.'
+
+export const UNREACHABLE_MESSAGE =
+  'We could not reach the signup service from this page. Open the episode alerts form to finish signing up.'
+
+export const UNCONFIRMED_MESSAGE =
+  'We could not confirm the signup from this browser. Open the episode alerts form to finish signing up.'
 
 export type KitSubscribeResult =
   | { ok: true; message: string }
@@ -238,8 +244,7 @@ export async function subscribeToKit(
     return {
       ok: false,
       kind: 'unconfirmed',
-      message:
-        'We could not reach Kit from this page. Open the episode alerts form to finish signing up.',
+      message: UNREACHABLE_MESSAGE,
     }
   }
 
@@ -257,8 +262,7 @@ export async function subscribeToKit(
     return {
       ok: false,
       kind: 'unconfirmed',
-      message:
-        'We could not confirm the signup from this browser. Open the episode alerts form to finish signing up.',
+      message: UNCONFIRMED_MESSAGE,
     }
   }
 
@@ -307,7 +311,6 @@ export async function subscribeToKit(
   return {
     ok: false,
     kind: 'unconfirmed',
-    message:
-      'We could not confirm the signup from this browser. Open the episode alerts form to finish signing up.',
+    message: UNCONFIRMED_MESSAGE,
   }
 }

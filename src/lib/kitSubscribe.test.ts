@@ -8,6 +8,7 @@ import {
   KIT_FORM,
   SERVER_ERROR_MESSAGE,
   SUBSCRIBE_STORAGE,
+  UNREACHABLE_MESSAGE,
   canUseStorage,
   isSubscribeCompleted,
   isSubscribeDismissed,
@@ -145,11 +146,11 @@ describe('subscribeToKit', () => {
     })
 
     const result = await subscribeToKit('fan@example.com', fetchImpl)
-    expect(result.ok).toBe(false)
-    if (!result.ok) {
-      expect(result.kind).toBe('unconfirmed')
-      expect(result.message).toContain('could not reach Kit')
-    }
+    expect(result).toEqual({
+      ok: false,
+      kind: 'unconfirmed',
+      message: UNREACHABLE_MESSAGE,
+    })
   })
 
   it('never reports success when the response body cannot be read', async () => {

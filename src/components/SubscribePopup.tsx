@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react'
 import {
@@ -130,9 +131,11 @@ export function SubscribePopup({
         // Storage may be blocked; closing still works.
       }
     }
+    // Clear parent inert in the same turn so focus restore is not ignored.
+    onOpenChange?.(false)
     setClosedThisSession(true)
     setPendingOffer(false)
-  }, [open])
+  }, [open, onOpenChange])
 
   useEffect(() => {
     if (!open) return
@@ -169,7 +172,7 @@ export function SubscribePopup({
       const focusable = getFocusableElements(dialogRef.current)
       if (focusable.length === 0) {
         event.preventDefault()
-        closeButtonRef.current?.focus()
+        emailInputRef.current?.focus()
         return
       }
 
@@ -200,9 +203,13 @@ export function SubscribePopup({
       window.removeEventListener('keydown', onKeyDown, true)
       const previous = previousFocusRef.current
       previousFocusRef.current = null
-      if (previous && typeof previous.focus === 'function') {
-        previous.focus()
-      }
+      // Parent has already cleared inert via synchronous onOpenChange(false).
+      // One frame later still helps if the browser needs layout to settle.
+      window.requestAnimationFrame(() => {
+        if (previous && typeof previous.focus === 'function') {
+          previous.focus({ preventScroll: true })
+        }
+      })
     }
   }, [open, dismiss])
 
@@ -210,8 +217,8 @@ export function SubscribePopup({
     if (!open) return
 
     if (status.kind === 'submitting') {
-      // Keep focus inside the dialog while controls become non-editable.
-      closeButtonRef.current?.focus()
+      // Stay on the read-only email field so Enter does not activate Close.
+      emailInputRef.current?.focus()
       return
     }
 
@@ -273,8 +280,8 @@ export function SubscribePopup({
     }
 
     setStatus({ kind: 'submitting' })
-    // Move focus before inputs become read-only / disabled.
-    closeButtonRef.current?.focus()
+    // Keep focus on the email field (becomes read-only) — never the Close button.
+    emailInputRef.current?.focus()
 
     const result = await subscribe(email)
 
@@ -295,10 +302,21 @@ export function SubscribePopup({
     }
 
     setStatus({ kind: result.kind, message: result.message })
-    // Return focus to the email field for correction.
     window.requestAnimationFrame(() => {
       emailInputRef.current?.focus()
     })
+  }
+
+  function onCloseKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    // While sending, ignore activation keys if focus somehow lands on Close.
+    if (
+      statusRef.current.kind === 'submitting' &&
+      (event.key === 'Enter' || event.key === ' ')
+    ) {
+      event.preventDefault()
+      event.stopPropagation()
+      emailInputRef.current?.focus()
+    }
   }
 
   if (!open) return null
@@ -382,6 +400,8 @@ export function SubscribePopup({
             ref={closeButtonRef}
             type="button"
             onClick={dismiss}
+            onKeyDown={onCloseKeyDown}
+            tabIndex={busy ? -1 : 0}
             className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm text-ink-muted transition hover:bg-white/5 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             aria-label="Close subscribe popup"
             data-testid="subscribe-close"
@@ -404,11 +424,11 @@ export function SubscribePopup({
                   Confirm your signup
                 </h2>
                 <p className="mt-3 text-[1.05rem] leading-snug text-ink-muted">
-                  Kit needs a quick check before we can send episode alerts.
+                  We need a quick check before we can send episode alerts.
                 </p>
               </div>
               <iframe
-                title="Kit signup verification"
+                title="Signup verification"
                 src={status.url}
                 className="w-full rounded-sm border border-white/10 bg-white"
                 style={{ height: `${guardHeight}px` }}

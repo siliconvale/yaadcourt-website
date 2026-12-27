@@ -7,13 +7,48 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   KIT_FORM,
+  SERVER_ERROR_MESSAGE,
   SUBSCRIBE_STORAGE,
   type KitSubscribeResult,
 } from '../lib/kitSubscribe'
 import { SubscribePopup } from './SubscribePopup'
+
+function InertShellHarness({
+  openDelayMs,
+  focusTarget,
+}: {
+  openDelayMs: number
+  focusTarget: HTMLElement
+}) {
+  const [subscribeOpen, setSubscribeOpen] = useState(false)
+  return (
+    <>
+      <div
+        inert={subscribeOpen ? true : undefined}
+        aria-hidden={subscribeOpen ? true : undefined}
+        data-testid="page-shell"
+      >
+        <button type="button" data-testid="episodes-link">
+          Episodes
+        </button>
+      </div>
+      <SubscribePopup
+        openDelayMs={openDelayMs}
+        onOpenChange={(open) => {
+          setSubscribeOpen(open)
+          if (!open) {
+            // Mirror App: inert clears in this same update turn.
+            void focusTarget
+          }
+        }}
+      />
+    </>
+  )
+}
 
 async function openPopup(
   ui: Parameters<typeof render>[0],
@@ -146,23 +181,7 @@ describe('SubscribePopup', () => {
     expect(onOpenChange).toHaveBeenCalledWith(true)
   })
 
-  it('restores focus to the previously focused element on close', async () => {
-    const prior = document.createElement('button')
-    prior.textContent = 'Prior'
-    document.body.appendChild(prior)
-    prior.focus()
-    expect(document.activeElement).toBe(prior)
-
-    await openPopup(<SubscribePopup openDelayMs={10} />)
-    fireEvent.click(screen.getByTestId('subscribe-close'))
-
-    await waitFor(() => {
-      expect(document.activeElement).toBe(prior)
-    })
-    prior.remove()
-  })
-
-  it('keeps focus inside the dialog while submitting and after success', async () => {
+  it('keeps focus on the email field while submitting so Enter cannot close', async () => {
     let resolveSubscribe: ((value: KitSubscribeResult) => void) | undefined
     const subscribe = vi.fn(
       () =>
@@ -170,7 +189,14 @@ describe('SubscribePopup', () => {
           resolveSubscribe = resolve
         }),
     )
-    await openPopup(<SubscribePopup openDelayMs={10} subscribe={subscribe} />)
+    const onOpenChange = vi.fn()
+    await openPopup(
+      <SubscribePopup
+        openDelayMs={10}
+        subscribe={subscribe}
+        onOpenChange={onOpenChange}
+      />,
+    )
 
     fireEvent.change(screen.getByTestId('subscribe-email'), {
       target: { value: 'fan@example.com' },
@@ -180,18 +206,85 @@ describe('SubscribePopup', () => {
     await waitFor(() => {
       expect(screen.getByTestId('subscribe-submit').textContent).toBe('Sending…')
     })
-    expect(
-      screen.getByTestId('subscribe-dialog').contains(document.activeElement),
-    ).toBe(true)
+    expect(document.activeElement).toBe(screen.getByTestId('subscribe-email'))
+    expect(screen.getByTestId('subscribe-close').getAttribute('tabindex')).toBe(
+      '-1',
+    )
+
+    // Second Enter while sending must not dismiss or double-submit.
+    fireEvent.keyDown(screen.getByTestId('subscribe-email'), { key: 'Enter' })
+    fireEvent.submit(screen.getByTestId('subscribe-form'))
+    expect(subscribe).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('subscribe-dialog')).toBeTruthy()
+    expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.dismissedUntil)).toBeNull()
+
+    fireEvent.keyDown(screen.getByTestId('subscribe-close'), { key: 'Enter' })
+    expect(screen.getByTestId('subscribe-dialog')).toBeTruthy()
 
     await act(async () => {
-      resolveSubscribe?.({ ok: true, message: KIT_FORM.successMessage })
+      resolveSubscribe?.({
+        ok: false,
+        kind: 'quarantined',
+        url: 'https://app.kit.com/forms/guards/example-token',
+      })
     })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('subscribe-guard-frame')).toBeTruthy()
+    })
+    // Popup stayed open through the delayed response (still reporting open).
+    expect(onOpenChange.mock.calls.at(-1)?.[0]).toBe(true)
+    expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.dismissedUntil)).toBeNull()
+  })
+
+  it('keeps focus inside the dialog after success', async () => {
+    const subscribe = vi.fn(async (): Promise<KitSubscribeResult> => ({
+      ok: true,
+      message: KIT_FORM.successMessage,
+    }))
+    await openPopup(<SubscribePopup openDelayMs={10} subscribe={subscribe} />)
+
+    fireEvent.change(screen.getByTestId('subscribe-email'), {
+      target: { value: 'fan@example.com' },
+    })
+    fireEvent.submit(screen.getByTestId('subscribe-form'))
 
     await waitFor(() => {
       expect(screen.getByTestId('subscribe-done')).toBeTruthy()
     })
     expect(document.activeElement).toBe(screen.getByTestId('subscribe-done'))
+  })
+
+  it('restores focus after inert is cleared on dismiss', async () => {
+    vi.useFakeTimers()
+    render(
+      <InertShellHarness
+        openDelayMs={10}
+        focusTarget={document.body}
+      />,
+    )
+
+    const episodes = screen.getByTestId('episodes-link')
+    episodes.focus()
+    expect(document.activeElement).toBe(episodes)
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10)
+    })
+    vi.useRealTimers()
+
+    expect(screen.getByTestId('subscribe-dialog')).toBeTruthy()
+    expect(screen.getByTestId('page-shell').hasAttribute('inert')).toBe(true)
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('subscribe-dialog')).toBeNull()
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('page-shell').hasAttribute('inert')).toBe(false)
+      expect(document.activeElement).toBe(episodes)
+    })
   })
 
   it('still renders when localStorage access throws', async () => {
@@ -248,7 +341,7 @@ describe('SubscribePopup', () => {
       .mockResolvedValueOnce({
         ok: false,
         kind: 'failure',
-        message: 'Kit is having trouble right now. Please try again in a moment.',
+        message: SERVER_ERROR_MESSAGE,
       })
 
     await openPopup(<SubscribePopup openDelayMs={10} subscribe={subscribe} />)
@@ -286,7 +379,7 @@ describe('SubscribePopup', () => {
     expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.subscribed)).toBeNull()
   })
 
-  it('offers the Kit landing page when confirmation is unavailable', async () => {
+  it('offers the episode alerts landing page when confirmation is unavailable', async () => {
     const subscribe = vi.fn(async (): Promise<KitSubscribeResult> => ({
       ok: false,
       kind: 'unconfirmed',
@@ -305,9 +398,17 @@ describe('SubscribePopup', () => {
         'could not confirm',
       )
     })
+    const status = screen.getByTestId('subscribe-status')
+    expect(status.textContent?.toLowerCase().includes('kit')).toBe(false)
     const link = screen.getByRole('link', { name: /open episode alerts form/i })
     expect(link.getAttribute('href')).toBe(KIT_FORM.landingPage)
     expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.subscribed)).toBeNull()
+  })
+
+  it('keeps visitor-facing popup copy free of the provider name', async () => {
+    await openPopup(<SubscribePopup openDelayMs={10} />)
+    const dialog = screen.getByTestId('subscribe-dialog')
+    expect((dialog.textContent ?? '').toLowerCase().includes('kit')).toBe(false)
   })
 
   it('loads a Kit guard iframe for quarantined signups and completes only on trusted confirm', async () => {
