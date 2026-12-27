@@ -1,0 +1,196 @@
+/** Public Kit form for Yaad Court Episode Alerts (free plan, double opt-in). */
+export const KIT_FORM = {
+  id: '10389985',
+  uid: 'e31f133b59',
+  action: 'https://app.kit.com/forms/10389985/subscriptions',
+  landingPage: 'https://yaad-court.kit.com/yaadcourt',
+  successMessage:
+    'Success! Now check your email to confirm your subscription.',
+} as const
+
+export const SUBSCRIBE_STORAGE = {
+  dismissedUntil: 'yc.subscribe.dismissedUntil',
+  subscribed: 'yc.subscribe.subscribed',
+} as const
+
+/** Match Kit modal `show_once_every: 15` on the landing form. */
+export const DISMISS_DAYS = 15
+
+export const OPEN_DELAY_MS = 900
+
+export type KitSubscribeResult =
+  | { ok: true; message: string }
+  | { ok: false; kind: 'invalid' | 'failure' | 'unconfirmed'; message: string }
+
+interface KitErrorPayload {
+  fields?: string[]
+  messages?: string[]
+}
+
+interface KitJsonPayload {
+  status?: string
+  errors?: KitErrorPayload
+  message?: string
+}
+
+function canUseStorage(): boolean {
+  return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined'
+}
+
+export function isSubscribeDismissed(now = Date.now()): boolean {
+  if (!canUseStorage()) return false
+  try {
+    const raw = window.localStorage.getItem(SUBSCRIBE_STORAGE.dismissedUntil)
+    if (!raw) return false
+    const until = Number.parseInt(raw, 10)
+    return Number.isFinite(until) && until > now
+  } catch {
+    return false
+  }
+}
+
+export function isSubscribeCompleted(): boolean {
+  if (!canUseStorage()) return false
+  try {
+    return window.localStorage.getItem(SUBSCRIBE_STORAGE.subscribed) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function shouldOfferSubscribe(now = Date.now()): boolean {
+  return !isSubscribeCompleted() && !isSubscribeDismissed(now)
+}
+
+export function rememberSubscribeDismissed(now = Date.now()): void {
+  if (!canUseStorage()) return
+  try {
+    const until = now + DISMISS_DAYS * 24 * 60 * 60 * 1000
+    window.localStorage.setItem(SUBSCRIBE_STORAGE.dismissedUntil, String(until))
+  } catch {
+    // Ignore quota / private-mode failures; popup may reappear.
+  }
+}
+
+export function rememberSubscribeCompleted(): void {
+  if (!canUseStorage()) return
+  try {
+    window.localStorage.setItem(SUBSCRIBE_STORAGE.subscribed, '1')
+    window.localStorage.removeItem(SUBSCRIBE_STORAGE.dismissedUntil)
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+export function isValidEmailAddress(value: string): boolean {
+  const email = value.trim()
+  // Practical client check; Kit remains the source of truth.
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}
+
+function kitErrorMessage(payload: KitJsonPayload | null): string {
+  const messages = payload?.errors?.messages?.filter(Boolean)
+  if (messages && messages.length > 0) {
+    return messages.join(' ')
+  }
+  if (payload?.message?.trim()) {
+    return payload.message.trim()
+  }
+  return 'Something went wrong. Please try again.'
+}
+
+function isEmailFieldError(payload: KitJsonPayload | null): boolean {
+  const fields = payload?.errors?.fields ?? []
+  return fields.some((field) => /email/i.test(field))
+}
+
+/**
+ * Submit to Kit the same way ck.5.js does: multipart FormData + Accept JSON.
+ * Never treats an unread/opaque response as success.
+ */
+export async function subscribeToKit(
+  email: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<KitSubscribeResult> {
+  const trimmed = email.trim()
+  if (!isValidEmailAddress(trimmed)) {
+    return {
+      ok: false,
+      kind: 'invalid',
+      message: 'Enter a valid email address.',
+    }
+  }
+
+  const body = new FormData()
+  body.append('email_address', trimmed)
+  // Recaptcha is disabled on this form; Kit still accepts an empty token.
+  body.append('token', '')
+  body.append('referrer', typeof document !== 'undefined' ? document.referrer : '')
+  body.append('host', typeof location !== 'undefined' ? location.href : '')
+  body.append('search', typeof location !== 'undefined' ? location.search : '')
+  body.append('ckjs_version', '6')
+
+  let response: Response
+  try {
+    response = await fetchImpl(KIT_FORM.action, {
+      method: 'POST',
+      body,
+      headers: {
+        Accept: 'application/json',
+        'X-CKJS-Version': '6',
+      },
+    })
+  } catch {
+    return {
+      ok: false,
+      kind: 'unconfirmed',
+      message:
+        'We could not reach Kit from this page. Open the episode alerts form to finish signing up.',
+    }
+  }
+
+  let payload: KitJsonPayload | null = null
+  try {
+    payload = (await response.json()) as KitJsonPayload
+  } catch {
+    return {
+      ok: false,
+      kind: 'unconfirmed',
+      message:
+        'We could not confirm the signup from this browser. Open the episode alerts form to finish signing up.',
+    }
+  }
+
+  if (response.ok && payload?.status === 'success') {
+    return { ok: true, message: KIT_FORM.successMessage }
+  }
+
+  // Kit may return 200 with a non-success status, or 4xx with error JSON.
+  if (isEmailFieldError(payload) || (!response.ok && response.status === 422)) {
+    return {
+      ok: false,
+      kind: 'invalid',
+      message: kitErrorMessage(payload),
+    }
+  }
+
+  if (payload?.status && payload.status !== 'success') {
+    const kind = isEmailFieldError(payload) ? 'invalid' : 'failure'
+    return { ok: false, kind, message: kitErrorMessage(payload) }
+  }
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      kind: 'failure',
+      message: kitErrorMessage(payload),
+    }
+  }
+
+  return {
+    ok: false,
+    kind: 'unconfirmed',
+    message:
+      'We could not confirm the signup from this browser. Open the episode alerts form to finish signing up.',
+  }
+}
