@@ -11,6 +11,8 @@ import { ScrollToTopFab } from './components/ScrollToTopFab'
 import { SiteFooter } from './components/SiteFooter'
 import { StoriesIndex } from './components/StoriesIndex'
 import { StoryNotFound, StoryPage } from './components/StoryPage'
+import { SubscribeErrorBoundary } from './components/SubscribeErrorBoundary'
+import { SubscribePopup } from './components/SubscribePopup'
 import type { PlayableVideo } from './data/content'
 import { getFeaturedVideo } from './data/content'
 import type { StoryExhibit } from './data/stories'
@@ -48,11 +50,13 @@ export default function App({ initialPath = '/' }: AppProps) {
     exhibit: StoryExhibit
   } | null>(null)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [subscribeOpen, setSubscribeOpen] = useState(false)
   const theaterOpen = activeVideo !== null
   const activeExhibit =
     lightbox && story && lightbox.slug === story.slug ? lightbox.exhibit : null
   const lightboxOpen = activeExhibit !== null
-  const overlayOpen = theaterOpen || lightboxOpen
+  const competingDialogOpen = theaterOpen || lightboxOpen
+  const overlayOpen = competingDialogOpen || subscribeOpen
 
   // Drop a stale lightbox when the route story changes (React state-adjust pattern).
   if (lightbox && lightbox.slug !== (story?.slug ?? null)) {
@@ -131,6 +135,12 @@ export default function App({ initialPath = '/' }: AppProps) {
       </div>
       <CinemaModal video={activeVideo} onClose={closeTheater} />
       <ExhibitLightbox exhibit={activeExhibit} onClose={closeExhibit} />
+      <SubscribeErrorBoundary>
+        <SubscribePopup
+          onOpenChange={setSubscribeOpen}
+          deferOpen={competingDialogOpen}
+        />
+      </SubscribeErrorBoundary>
       <ScrollToTopFab hidden={overlayOpen || mobileNavOpen} />
     </div>
   )
