@@ -19,7 +19,7 @@ export function Hero({ featured, onWatch }: HeroProps) {
   return (
     <section
       id="top"
-      className="relative isolate min-h-[100svh] min-w-0 overflow-x-clip bg-[#0D1218] [--hero-scale:1.18] [--hero-head:0.255] [--hero-nav-gap:4.5rem] [--hero-fade-from:0.42] [--hero-fade-mid:0.62] [--hero-fade-end:0.78] md:[--hero-scale:1.20] md:[--hero-nav-gap:5rem] md:[--hero-fade-from:0.48] md:[--hero-fade-mid:0.68] md:[--hero-fade-end:0.84] xl:[--hero-fade-from:0.88] xl:[--hero-fade-mid:0.95] xl:[--hero-fade-end:1]"
+      className="relative isolate min-h-0 min-w-0 overflow-x-clip bg-[#0D1218] landscape:min-h-[100svh] [--hero-scale:1.18] [--hero-head:0.255] [--hero-nav-gap:4.5rem] [--hero-fade-from:0.42] [--hero-fade-mid:0.62] [--hero-fade-end:0.78] md:[--hero-scale:1.20] md:[--hero-nav-gap:5rem] md:[--hero-fade-from:0.48] md:[--hero-fade-mid:0.68] md:[--hero-fade-end:0.84] xl:[--hero-fade-from:0.88] xl:[--hero-fade-mid:0.95] xl:[--hero-fade-end:1]"
       data-testid="hero"
     >
       {/* True full-bleed cast cover from y=0, edge-to-edge — not a boxed image layer. */}
@@ -104,7 +104,13 @@ export function Hero({ featured, onWatch }: HeroProps) {
       <div className="ambient-pulse pointer-events-none absolute -left-24 top-32 -z-10 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-0 -z-10 h-80 w-80 rounded-full bg-emerald/15 blur-3xl" />
 
-      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-7xl flex-col px-4 pb-8 pt-0 sm:px-6 sm:pb-12 md:px-6 md:pb-10 lg:px-8 lg:pb-14">
+      {/*
+        Portrait tablets: content-sized height so the next section follows the
+        featured card (min-h-[100svh] left a large blank lower third). Landscape
+        keeps a full-viewport floor so the cover photo isn't clipped when it
+        extends past the card.
+      */}
+      <div className="relative z-10 mx-auto flex min-h-0 max-w-7xl flex-col px-4 pb-8 pt-0 landscape:min-h-[100svh] sm:px-6 sm:pb-12 md:px-6 md:pb-10 lg:px-8 lg:pb-14">
         {/*
           Seat copy below cast chins (~50% down the source). Chin line from viewport top:
           nav-gap + (0.50 - head) * scaledHeight. Logo must clear faces.
