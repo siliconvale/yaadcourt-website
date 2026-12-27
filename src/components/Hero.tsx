@@ -50,26 +50,24 @@ export function Hero({ featured, onWatch }: HeroProps) {
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-20 bg-gradient-to-b from-[#0D1218]/55 via-[#0D1218]/20 to-transparent sm:h-24"
       />
 
-      {/* Feather the photo band into studio so it never reads as a boxed strip. */}
+      {/*
+        Full-bleed readability veil — inset-0 only, no boxed layers.
+        Transparent over faces, gradual ramp below the chin line, dark behind copy.
+      */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -z-10 h-28 -translate-y-full bg-gradient-to-t from-[#0D1218] to-transparent md:h-36"
+        className="pointer-events-none absolute inset-0 -z-10"
         style={
           {
-            // Photo bottom ≈ nav-gap + (1 - head) * scaled height
-            top: 'calc(var(--hero-nav-gap) + (1 - var(--hero-head)) * var(--hero-scale) * 56.25vw)',
+            background:
+              'linear-gradient(to bottom, transparent 0%, transparent calc(var(--hero-nav-gap) + (0.38 - var(--hero-head)) * var(--hero-scale) * 56.25vw), rgba(13, 18, 24, 0.18) calc(var(--hero-nav-gap) + (0.48 - var(--hero-head)) * var(--hero-scale) * 56.25vw), rgba(13, 18, 24, 0.45) calc(var(--hero-nav-gap) + (0.58 - var(--hero-head)) * var(--hero-scale) * 56.25vw), rgba(13, 18, 24, 0.78) 68%, #0D1218 100%)',
           } as CSSProperties
         }
       />
-
-      {/* Bottom-up dark studio feather into #0D1218 — no heavy opaque left wall. */}
+      {/* Soft bottom studio dissolve — full-width, transparent at its top edge. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#0D1218] via-[#0D1218]/50 to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[48%] bg-gradient-to-t from-[#0D1218] via-[#0D1218]/88 to-transparent md:h-[42%]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[52%] bg-gradient-to-t from-[#0D1218] via-[#0D1218]/65 to-transparent md:h-[44%]"
       />
 
       <div className="ambient-pulse pointer-events-none absolute -left-24 top-32 -z-10 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
@@ -91,16 +89,7 @@ export function Hero({ featured, onWatch }: HeroProps) {
           aria-hidden="true"
         />
 
-        {/* Soft scrim under copy only — fades upward so faces stay clear. */}
-        <div className="relative min-w-0 max-w-3xl lg:max-w-4xl xl:max-w-5xl">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-3 -top-6 bottom-[-1.5rem] -z-10 sm:-inset-x-5 md:-inset-x-8"
-          >
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0D1218]/95 via-[#0D1218]/72 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0D1218]/75 via-[#0D1218]/40 to-transparent md:from-[#0D1218]/82 md:via-[#0D1218]/45 md:to-transparent" />
-          </div>
-
+        <div className="min-w-0 max-w-3xl lg:max-w-4xl xl:max-w-5xl">
           <img
             src="/assets/logo_v4_gavel.png"
             alt="Yaad Court"
@@ -109,11 +98,11 @@ export function Hero({ featured, onWatch }: HeroProps) {
 
           <p className="sr-only">{SHOW.title}</p>
 
-          <h1 className="max-w-none font-display text-[clamp(1.85rem,4.8vw,3.35rem)] uppercase leading-[1.12] text-ink text-balance break-words md:text-[clamp(1.75rem,3.8vw,2.85rem)]">
+          <h1 className="max-w-none font-display text-[clamp(1.85rem,4.8vw,3.35rem)] uppercase leading-[1.12] text-ink text-balance break-words [text-shadow:0_2px_20px_rgba(0,0,0,0.75),0_1px_4px_rgba(0,0,0,0.9)] md:text-[clamp(1.75rem,3.8vw,2.85rem)]">
             {SHOW.headline}
           </h1>
 
-          <p className="mt-3 max-w-none text-[clamp(1.05rem,2.2vw,1.35rem)] font-medium leading-snug tracking-[-0.01em] text-ink break-words text-balance sm:mt-3.5 md:mt-2 md:text-[1.15rem] lg:max-w-3xl xl:max-w-4xl">
+          <p className="mt-3 max-w-none text-[clamp(1.05rem,2.2vw,1.35rem)] font-medium leading-snug tracking-[-0.01em] text-ink break-words text-balance [text-shadow:0_2px_16px_rgba(0,0,0,0.8),0_1px_3px_rgba(0,0,0,0.9)] sm:mt-3.5 md:mt-2 md:text-[1.15rem] lg:max-w-3xl xl:max-w-4xl">
             {SHOW.subhead}
           </p>
 
