@@ -126,7 +126,11 @@ export function Hero({ featured, onWatch }: HeroProps) {
           aria-hidden="true"
         />
 
-        <div className="min-w-0 max-w-3xl lg:max-w-4xl xl:max-w-5xl">
+        {/*
+          Headline + subhead use the full max-w-7xl content column (same gutters as
+          nav). No max-width / text-balance — wrap only at the content edge.
+        */}
+        <div className="min-w-0 w-full">
           <img
             src="/assets/logo_v4_gavel.png"
             alt="Yaad Court"
@@ -135,11 +139,11 @@ export function Hero({ featured, onWatch }: HeroProps) {
 
           <p className="sr-only">{SHOW.title}</p>
 
-          <h1 className="max-w-none font-display text-[clamp(1.85rem,4.8vw,3.35rem)] uppercase leading-[1.12] text-ink text-balance break-words [text-shadow:0_2px_20px_rgba(0,0,0,0.75),0_1px_4px_rgba(0,0,0,0.9)] md:text-[clamp(1.75rem,3.8vw,2.85rem)]">
+          <h1 className="max-w-none font-display text-[clamp(1.85rem,4.8vw,3.35rem)] uppercase leading-[1.12] text-ink break-words [text-shadow:0_2px_24px_rgba(0,0,0,0.82),0_1px_4px_rgba(0,0,0,0.95)] md:text-[clamp(1.75rem,3.8vw,2.85rem)]">
             {SHOW.headline}
           </h1>
 
-          <p className="mt-3 max-w-none text-[clamp(1.05rem,2.2vw,1.35rem)] font-medium leading-snug tracking-[-0.01em] text-ink break-words text-balance [text-shadow:0_2px_16px_rgba(0,0,0,0.8),0_1px_3px_rgba(0,0,0,0.9)] sm:mt-3.5 md:mt-2 md:text-[1.15rem] lg:max-w-3xl xl:max-w-4xl">
+          <p className="mt-3 max-w-none text-[clamp(1.05rem,2.2vw,1.35rem)] font-medium leading-snug tracking-[-0.01em] text-ink break-words [text-shadow:0_2px_18px_rgba(0,0,0,0.85),0_1px_3px_rgba(0,0,0,0.95)] sm:mt-3.5 md:mt-2 md:text-[1.15rem]">
             {SHOW.subhead}
           </p>
 
