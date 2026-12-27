@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import type { PlayableVideo } from '../data/content'
 import { youtubeEmbedUrl, youtubeWatchUrl } from '../data/content'
+import { TvFrame } from './TvFrame'
 
 interface CinemaModalProps {
   video: PlayableVideo | null
@@ -118,16 +119,17 @@ export function CinemaModal({ video, onClose }: CinemaModalProps) {
           </button>
         </div>
 
-        <div className="relative aspect-video w-full bg-black">
-          <iframe
-            key={video.youtubeId}
-            title={video.title}
-            src={youtubeEmbedUrl(video.youtubeId)}
-            className="absolute inset-0 h-full w-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
+        <div className="bg-studio-deep/60 px-3 py-4 sm:px-5 sm:py-5">
+          <TvFrame aspect="landscape" stand="compact" label="Cinema theater television">
+            <iframe
+              key={video.youtubeId}
+              title={video.title}
+              src={youtubeEmbedUrl(video.youtubeId)}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </TvFrame>
         </div>
 
         <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
