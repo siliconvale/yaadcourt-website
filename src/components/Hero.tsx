@@ -9,17 +9,17 @@ interface HeroProps {
 
 /**
  * Cover framing (source 1920×1080):
- * - Tallest cast head-tops sit ~25–26% down the frame (Judge); others slightly lower.
- * - Group body ~15%→83% horizontally; hair/pose extends roughly 12%→90%.
- * Scale above 100vw so the group fills most of the viewport with modest side
- * margins, then lift so head-tops sit ~12–24px under the fixed nav.
- * Global `img { max-width:100% }` is overridden with `max-w-none`.
+ * - Tallest cast head-tops sit ~25–26% down the frame (Judge).
+ * - Group spans ~12%→90% horizontally (Keisha→Kent); midpoint ~51%.
+ * Scale ~1.20 so the group fills most of the viewport with ~3% side margins,
+ * center the group (not the raw frame), then lift so head-tops sit ~12–24px
+ * under the fixed nav. Global `img { max-width:100% }` → `max-w-none`.
  */
 export function Hero({ featured, onWatch }: HeroProps) {
   return (
     <section
       id="top"
-      className="relative isolate min-h-[100svh] min-w-0 overflow-x-clip bg-[#0D1218] [--hero-scale:1.32] [--hero-head:0.255] [--hero-nav-gap:4.85rem] md:[--hero-scale:1.38] md:[--hero-nav-gap:5rem]"
+      className="relative isolate min-h-[100svh] min-w-0 overflow-x-clip bg-[#0D1218] [--hero-scale:1.18] [--hero-head:0.255] [--hero-nav-gap:4.5rem] md:[--hero-scale:1.20] md:[--hero-nav-gap:5rem]"
       data-testid="hero"
     >
       {/* True full-bleed cast cover from y=0, edge-to-edge — not a boxed image layer. */}
@@ -34,8 +34,8 @@ export function Hero({ featured, onWatch }: HeroProps) {
           style={
             {
               width: 'calc(var(--hero-scale) * 100vw)',
-              // Center, then nudge left so Kent stays fully in frame as we zoom.
-              left: 'calc(50% - 1vw)',
+              // Center the group (source mid ~51%), not the raw 50% frame mid.
+              left: 'calc(50% - (0.51 - 0.5) * var(--hero-scale) * 100vw)',
               transform: 'translateX(-50%)',
               // Lift so the ~25.5% head line lands at --hero-nav-gap below the viewport top.
               top: 'calc(var(--hero-nav-gap) - var(--hero-head) * var(--hero-scale) * 56.25vw)',
@@ -91,7 +91,16 @@ export function Hero({ featured, onWatch }: HeroProps) {
           aria-hidden="true"
         />
 
-        <div className="min-w-0 max-w-3xl lg:max-w-4xl xl:max-w-5xl">
+        {/* Soft scrim under copy only — fades upward so faces stay clear. */}
+        <div className="relative min-w-0 max-w-3xl lg:max-w-4xl xl:max-w-5xl">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-3 -top-6 bottom-[-1.5rem] -z-10 sm:-inset-x-5 md:-inset-x-8"
+          >
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0D1218]/95 via-[#0D1218]/72 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0D1218]/75 via-[#0D1218]/40 to-transparent md:from-[#0D1218]/82 md:via-[#0D1218]/45 md:to-transparent" />
+          </div>
+
           <img
             src="/assets/logo_v4_gavel.png"
             alt="Yaad Court"
