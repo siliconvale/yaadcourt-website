@@ -30,7 +30,12 @@ async function openPopup(
 
 afterEach(() => {
   cleanup()
-  window.localStorage.clear()
+  vi.unstubAllGlobals()
+  try {
+    window.localStorage.clear()
+  } catch {
+    // Ignore when a test left localStorage blocked.
+  }
   vi.useRealTimers()
   document.body.style.overflow = ''
 })
@@ -110,6 +115,102 @@ describe('SubscribePopup', () => {
     expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.dismissedUntil)).toBeTruthy()
   })
 
+  it('waits for competing dialogs before opening and does not dismiss unseen', async () => {
+    const onOpenChange = vi.fn()
+    vi.useFakeTimers()
+    const view = render(
+      <SubscribePopup
+        onOpenChange={onOpenChange}
+        openDelayMs={10}
+        deferOpen
+      />,
+    )
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20)
+    })
+    expect(screen.queryByTestId('subscribe-dialog')).toBeNull()
+    expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.dismissedUntil)).toBeNull()
+
+    view.rerender(
+      <SubscribePopup
+        onOpenChange={onOpenChange}
+        openDelayMs={10}
+        deferOpen={false}
+      />,
+    )
+    await act(async () => {})
+    vi.useRealTimers()
+
+    expect(screen.getByTestId('subscribe-dialog')).toBeTruthy()
+    expect(onOpenChange).toHaveBeenCalledWith(true)
+  })
+
+  it('restores focus to the previously focused element on close', async () => {
+    const prior = document.createElement('button')
+    prior.textContent = 'Prior'
+    document.body.appendChild(prior)
+    prior.focus()
+    expect(document.activeElement).toBe(prior)
+
+    await openPopup(<SubscribePopup openDelayMs={10} />)
+    fireEvent.click(screen.getByTestId('subscribe-close'))
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(prior)
+    })
+    prior.remove()
+  })
+
+  it('keeps focus inside the dialog while submitting and after success', async () => {
+    let resolveSubscribe: ((value: KitSubscribeResult) => void) | undefined
+    const subscribe = vi.fn(
+      () =>
+        new Promise<KitSubscribeResult>((resolve) => {
+          resolveSubscribe = resolve
+        }),
+    )
+    await openPopup(<SubscribePopup openDelayMs={10} subscribe={subscribe} />)
+
+    fireEvent.change(screen.getByTestId('subscribe-email'), {
+      target: { value: 'fan@example.com' },
+    })
+    fireEvent.submit(screen.getByTestId('subscribe-form'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('subscribe-submit').textContent).toBe('Sending…')
+    })
+    expect(
+      screen.getByTestId('subscribe-dialog').contains(document.activeElement),
+    ).toBe(true)
+
+    await act(async () => {
+      resolveSubscribe?.({ ok: true, message: KIT_FORM.successMessage })
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('subscribe-done')).toBeTruthy()
+    })
+    expect(document.activeElement).toBe(screen.getByTestId('subscribe-done'))
+  })
+
+  it('still renders when localStorage access throws', async () => {
+    const blocked = new Proxy(
+      {},
+      {
+        get() {
+          throw new DOMException('Blocked', 'SecurityError')
+        },
+      },
+    )
+    vi.stubGlobal('localStorage', blocked)
+
+    await openPopup(<SubscribePopup openDelayMs={10} />)
+    expect(screen.getByTestId('subscribe-dialog')).toBeTruthy()
+    fireEvent.click(screen.getByTestId('subscribe-close'))
+    expect(screen.queryByTestId('subscribe-dialog')).toBeNull()
+  })
+
   it('shows Kit success copy only after a mocked successful submit', async () => {
     const subscribe = vi.fn(async (): Promise<KitSubscribeResult> => ({
       ok: true,
@@ -147,7 +248,7 @@ describe('SubscribePopup', () => {
       .mockResolvedValueOnce({
         ok: false,
         kind: 'failure',
-        message: 'Service unavailable',
+        message: 'Kit is having trouble right now. Please try again in a moment.',
       })
 
     await openPopup(<SubscribePopup openDelayMs={10} subscribe={subscribe} />)
@@ -176,7 +277,7 @@ describe('SubscribePopup', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('subscribe-status').textContent).toContain(
-        'Service unavailable',
+        'having trouble right now',
       )
     })
     expect(

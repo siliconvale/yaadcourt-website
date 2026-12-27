@@ -6,7 +6,9 @@ import {
   DISMISS_DAYS,
   FALLBACK_MESSAGE,
   KIT_FORM,
+  SERVER_ERROR_MESSAGE,
   SUBSCRIBE_STORAGE,
+  canUseStorage,
   isSubscribeCompleted,
   isSubscribeDismissed,
   isTrustedKitGuardUrl,
@@ -19,8 +21,13 @@ import {
 } from './kitSubscribe'
 
 afterEach(() => {
-  window.localStorage.clear()
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
+  try {
+    window.localStorage.clear()
+  } catch {
+    // Ignore when a test left localStorage blocked.
+  }
 })
 
 describe('kitSubscribe preferences', () => {
@@ -49,6 +56,29 @@ describe('kitSubscribe preferences', () => {
     expect(isValidEmailAddress('fan@example.com')).toBe(true)
     expect(isValidEmailAddress('not-an-email')).toBe(false)
     expect(isValidEmailAddress('')).toBe(false)
+  })
+
+  it('survives blocked localStorage without throwing', () => {
+    const blocked = new Proxy(
+      {},
+      {
+        get() {
+          throw new DOMException('Blocked', 'SecurityError')
+        },
+        set() {
+          throw new DOMException('Blocked', 'SecurityError')
+        },
+      },
+    )
+    vi.stubGlobal('localStorage', blocked)
+
+    expect(canUseStorage()).toBe(false)
+    expect(() => shouldOfferSubscribe()).not.toThrow()
+    expect(shouldOfferSubscribe()).toBe(true)
+    expect(() => isSubscribeDismissed()).not.toThrow()
+    expect(() => isSubscribeCompleted()).not.toThrow()
+    expect(() => rememberSubscribeDismissed()).not.toThrow()
+    expect(() => rememberSubscribeCompleted()).not.toThrow()
   })
 })
 
@@ -138,14 +168,17 @@ describe('subscribeToKit', () => {
     }
   })
 
-  it('maps non-OK HTTP responses without email field errors to failure', async () => {
+  it('maps Kit 5xx and raw Internal Server Error copy to a friendly failure', async () => {
     const fetchImpl = vi.fn(
       async () =>
         new Response(
           JSON.stringify({
-            errors: { fields: ['server'], messages: ['Service unavailable'] },
+            errors: {
+              fields: ['server'],
+              messages: ['Internal Server Error'],
+            },
           }),
-          { status: 503, headers: { 'Content-Type': 'application/json' } },
+          { status: 500, headers: { 'Content-Type': 'application/json' } },
         ),
     )
 
@@ -153,7 +186,26 @@ describe('subscribeToKit', () => {
     expect(result).toEqual({
       ok: false,
       kind: 'failure',
-      message: 'Service unavailable',
+      message: SERVER_ERROR_MESSAGE,
+    })
+  })
+
+  it('maps non-OK 4xx server field errors without inventing success', async () => {
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            errors: { fields: ['server'], messages: ['Form is unavailable'] },
+          }),
+          { status: 403, headers: { 'Content-Type': 'application/json' } },
+        ),
+    )
+
+    const result = await subscribeToKit('fan@example.com', fetchImpl)
+    expect(result).toEqual({
+      ok: false,
+      kind: 'failure',
+      message: 'Form is unavailable',
     })
   })
 

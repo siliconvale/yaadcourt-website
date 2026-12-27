@@ -27,6 +27,9 @@ export const OPEN_DELAY_MS = 900
 export const FALLBACK_MESSAGE =
   'We could not finish signing you up from this page. Open the episode alerts form to complete it.'
 
+export const SERVER_ERROR_MESSAGE =
+  'Kit is having trouble right now. Please try again in a moment.'
+
 export type KitSubscribeResult =
   | { ok: true; message: string }
   | { ok: false; kind: 'invalid' | 'failure' | 'unconfirmed'; message: string }
@@ -45,53 +48,79 @@ interface KitJsonPayload {
   consent?: { enabled?: boolean }
 }
 
-function canUseStorage(): boolean {
-  return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined'
-}
-
-export function isSubscribeDismissed(now = Date.now()): boolean {
-  if (!canUseStorage()) return false
+/**
+ * Probe localStorage safely. Accessing the property itself can throw
+ * SecurityError in some privacy modes — never let that escape.
+ */
+export function canUseStorage(): boolean {
+  if (typeof window === 'undefined') return false
   try {
-    const raw = window.localStorage.getItem(SUBSCRIBE_STORAGE.dismissedUntil)
-    if (!raw) return false
-    const until = Number.parseInt(raw, 10)
-    return Number.isFinite(until) && until > now
+    const storage = window.localStorage
+    if (!storage) return false
+    const probe = '__yc_subscribe_probe__'
+    storage.setItem(probe, '1')
+    storage.removeItem(probe)
+    return true
   } catch {
     return false
   }
 }
 
-export function isSubscribeCompleted(): boolean {
-  if (!canUseStorage()) return false
+function readStorage(key: string): string | null {
+  if (!canUseStorage()) return null
   try {
-    return window.localStorage.getItem(SUBSCRIBE_STORAGE.subscribed) === '1'
+    return window.localStorage.getItem(key)
   } catch {
-    return false
+    return null
   }
 }
 
-export function shouldOfferSubscribe(now = Date.now()): boolean {
-  return !isSubscribeCompleted() && !isSubscribeDismissed(now)
-}
-
-export function rememberSubscribeDismissed(now = Date.now()): void {
+function writeStorage(key: string, value: string): void {
   if (!canUseStorage()) return
   try {
-    const until = now + DISMISS_DAYS * 24 * 60 * 60 * 1000
-    window.localStorage.setItem(SUBSCRIBE_STORAGE.dismissedUntil, String(until))
+    window.localStorage.setItem(key, value)
   } catch {
-    // Ignore quota / private-mode failures; popup may reappear.
+    // Ignore quota / private-mode failures.
   }
 }
 
-export function rememberSubscribeCompleted(): void {
+function removeStorage(key: string): void {
   if (!canUseStorage()) return
   try {
-    window.localStorage.setItem(SUBSCRIBE_STORAGE.subscribed, '1')
-    window.localStorage.removeItem(SUBSCRIBE_STORAGE.dismissedUntil)
+    window.localStorage.removeItem(key)
   } catch {
     // Ignore storage failures.
   }
+}
+
+export function isSubscribeDismissed(now = Date.now()): boolean {
+  const raw = readStorage(SUBSCRIBE_STORAGE.dismissedUntil)
+  if (!raw) return false
+  const until = Number.parseInt(raw, 10)
+  return Number.isFinite(until) && until > now
+}
+
+export function isSubscribeCompleted(): boolean {
+  return readStorage(SUBSCRIBE_STORAGE.subscribed) === '1'
+}
+
+export function shouldOfferSubscribe(now = Date.now()): boolean {
+  try {
+    return !isSubscribeCompleted() && !isSubscribeDismissed(now)
+  } catch {
+    // Storage unavailable or unexpected — still allow the popup once.
+    return true
+  }
+}
+
+export function rememberSubscribeDismissed(now = Date.now()): void {
+  const until = now + DISMISS_DAYS * 24 * 60 * 60 * 1000
+  writeStorage(SUBSCRIBE_STORAGE.dismissedUntil, String(until))
+}
+
+export function rememberSubscribeCompleted(): void {
+  writeStorage(SUBSCRIBE_STORAGE.subscribed, '1')
+  removeStorage(SUBSCRIBE_STORAGE.dismissedUntil)
 }
 
 export function isValidEmailAddress(value: string): boolean {
@@ -129,14 +158,37 @@ export function isKitGuardMessage(
   )
 }
 
-function kitErrorMessage(payload: KitJsonPayload | null): string {
-  const messages = payload?.errors?.messages?.filter(Boolean)
-  if (messages && messages.length > 0) {
-    return messages.join(' ')
+function looksLikeRawHttpStatus(message: string): boolean {
+  return /^(internal server error|bad gateway|service unavailable|gateway timeout|error)$/i.test(
+    message.trim(),
+  )
+}
+
+export function kitErrorMessage(
+  payload: KitJsonPayload | null,
+  httpStatus?: number,
+): string {
+  if (typeof httpStatus === 'number' && httpStatus >= 500) {
+    return SERVER_ERROR_MESSAGE
   }
+
+  const messages = payload?.errors?.messages?.filter(Boolean) ?? []
+  if (messages.length > 0) {
+    const joined = messages.join(' ')
+    if (looksLikeRawHttpStatus(joined)) {
+      return SERVER_ERROR_MESSAGE
+    }
+    return joined
+  }
+
   if (payload?.message?.trim()) {
-    return payload.message.trim()
+    const message = payload.message.trim()
+    if (looksLikeRawHttpStatus(message)) {
+      return SERVER_ERROR_MESSAGE
+    }
+    return message
   }
+
   return 'Something went wrong. Please try again.'
 }
 
@@ -195,6 +247,13 @@ export async function subscribeToKit(
   try {
     payload = (await response.json()) as KitJsonPayload
   } catch {
+    if (response.status >= 500) {
+      return {
+        ok: false,
+        kind: 'failure',
+        message: SERVER_ERROR_MESSAGE,
+      }
+    }
     return {
       ok: false,
       kind: 'unconfirmed',
@@ -224,20 +283,24 @@ export async function subscribeToKit(
     return {
       ok: false,
       kind: 'invalid',
-      message: kitErrorMessage(payload),
+      message: kitErrorMessage(payload, response.status),
     }
   }
 
   if (payload?.status && payload.status !== 'success') {
     const kind = isEmailFieldError(payload) ? 'invalid' : 'failure'
-    return { ok: false, kind, message: kitErrorMessage(payload) }
+    return {
+      ok: false,
+      kind,
+      message: kitErrorMessage(payload, response.status),
+    }
   }
 
   if (!response.ok) {
     return {
       ok: false,
       kind: 'failure',
-      message: kitErrorMessage(payload),
+      message: kitErrorMessage(payload, response.status),
     }
   }
 

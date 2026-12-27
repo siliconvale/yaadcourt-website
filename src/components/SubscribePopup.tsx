@@ -22,6 +22,11 @@ import { CloseIcon } from './MenuIcons'
 
 interface SubscribePopupProps {
   onOpenChange?: (open: boolean) => void
+  /**
+   * When true (cinema / lightbox open), do not show the popup yet.
+   * Keeps Escape, focus, and scroll lock with the topmost dialog only.
+   */
+  deferOpen?: boolean
   /** Override open delay in tests. */
   openDelayMs?: number
   /** Inject a fetch implementation for tests. */
@@ -39,12 +44,20 @@ type FormStatus =
 
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
   const nodes = container.querySelectorAll<HTMLElement>(
-    'a[href], button:not([disabled]), textarea, input, select, iframe, [tabindex]:not([tabindex="-1"])',
+    'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])',
   )
   return [...nodes].filter(
     (node) =>
       !node.hasAttribute('disabled') && node.getAttribute('aria-hidden') !== 'true',
   )
+}
+
+function safeShouldOfferSubscribe(): boolean {
+  try {
+    return shouldOfferSubscribe()
+  } catch {
+    return true
+  }
 }
 
 function LandingFallbackLink() {
@@ -62,16 +75,20 @@ function LandingFallbackLink() {
 
 export function SubscribePopup({
   onOpenChange,
+  deferOpen = false,
   openDelayMs = OPEN_DELAY_MS,
   subscribe = subscribeToKit,
 }: SubscribePopupProps) {
-  const [open, setOpen] = useState(false)
+  const [pendingOffer, setPendingOffer] = useState(false)
+  const [closedThisSession, setClosedThisSession] = useState(false)
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<FormStatus>({ kind: 'idle' })
   const [guardHeight, setGuardHeight] = useState(320)
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const emailInputRef = useRef<HTMLInputElement | null>(null)
   const closeButtonRef = useRef<HTMLButtonElement | null>(null)
+  const doneButtonRef = useRef<HTMLButtonElement | null>(null)
+  const submitButtonRef = useRef<HTMLButtonElement | null>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
   const statusRef = useRef<FormStatus>(status)
   const titleId = useId()
@@ -79,17 +96,22 @@ export function SubscribePopup({
   const errorId = useId()
   const guardTitleId = useId()
 
+  // Hold until competing dialogs clear — derived so we never open behind them.
+  // Once pending, stay open until the visitor closes (even after subscribe success).
+  const open = pendingOffer && !closedThisSession && !deferOpen
+
   useEffect(() => {
     statusRef.current = status
   }, [status])
 
+  // Delay, then mark pending. Visibility still waits on `deferOpen`.
   useEffect(() => {
     if (typeof window === 'undefined') return
-    if (!shouldOfferSubscribe()) return
+    if (!safeShouldOfferSubscribe()) return
 
     const timer = window.setTimeout(() => {
-      if (!shouldOfferSubscribe()) return
-      setOpen(true)
+      if (!safeShouldOfferSubscribe()) return
+      setPendingOffer(true)
     }, openDelayMs)
 
     return () => window.clearTimeout(timer)
@@ -100,11 +122,17 @@ export function SubscribePopup({
   }, [open, onOpenChange])
 
   const dismiss = useCallback(() => {
-    if (statusRef.current.kind !== 'success') {
-      rememberSubscribeDismissed()
+    // Only remember dismissal for a popup the visitor actually saw.
+    if (open && statusRef.current.kind !== 'success') {
+      try {
+        rememberSubscribeDismissed()
+      } catch {
+        // Storage may be blocked; closing still works.
+      }
     }
-    setOpen(false)
-  }, [])
+    setClosedThisSession(true)
+    setPendingOffer(false)
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -120,6 +148,10 @@ export function SubscribePopup({
         closeButtonRef.current?.focus()
         return
       }
+      if (statusRef.current.kind === 'success') {
+        doneButtonRef.current?.focus()
+        return
+      }
       emailInputRef.current?.focus()
     }
     const frame = window.requestAnimationFrame(focusEntry)
@@ -127,6 +159,7 @@ export function SubscribePopup({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
+        event.stopPropagation()
         dismiss()
         return
       }
@@ -136,6 +169,7 @@ export function SubscribePopup({
       const focusable = getFocusableElements(dialogRef.current)
       if (focusable.length === 0) {
         event.preventDefault()
+        closeButtonRef.current?.focus()
         return
       }
 
@@ -151,27 +185,45 @@ export function SubscribePopup({
         return
       }
 
-      if (active === last) {
+      if (active === last || !dialogRef.current.contains(active)) {
         event.preventDefault()
         first.focus()
       }
     }
 
-    window.addEventListener('keydown', onKeyDown)
+    // Capture so Escape closes only this topmost dialog when it is open.
+    window.addEventListener('keydown', onKeyDown, true)
 
     return () => {
       window.cancelAnimationFrame(frame)
       document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', onKeyDown)
-      previousFocusRef.current?.focus()
+      window.removeEventListener('keydown', onKeyDown, true)
+      const previous = previousFocusRef.current
       previousFocusRef.current = null
+      if (previous && typeof previous.focus === 'function') {
+        previous.focus()
+      }
     }
   }, [open, dismiss])
 
   useEffect(() => {
-    if (status.kind !== 'quarantined') return
-    closeButtonRef.current?.focus()
-  }, [status])
+    if (!open) return
+
+    if (status.kind === 'submitting') {
+      // Keep focus inside the dialog while controls become non-editable.
+      closeButtonRef.current?.focus()
+      return
+    }
+
+    if (status.kind === 'success') {
+      doneButtonRef.current?.focus()
+      return
+    }
+
+    if (status.kind === 'quarantined') {
+      closeButtonRef.current?.focus()
+    }
+  }, [open, status.kind])
 
   useEffect(() => {
     if (status.kind !== 'quarantined') return
@@ -189,7 +241,11 @@ export function SubscribePopup({
       }
 
       if (event.data.name === 'ckjs:guard:confirmed') {
-        rememberSubscribeCompleted()
+        try {
+          rememberSubscribeCompleted()
+        } catch {
+          // Still show success even if storage is blocked.
+        }
         setStatus({ kind: 'success', message: KIT_FORM.successMessage })
         return
       }
@@ -217,10 +273,17 @@ export function SubscribePopup({
     }
 
     setStatus({ kind: 'submitting' })
+    // Move focus before inputs become read-only / disabled.
+    closeButtonRef.current?.focus()
+
     const result = await subscribe(email)
 
     if (result.ok) {
-      rememberSubscribeCompleted()
+      try {
+        rememberSubscribeCompleted()
+      } catch {
+        // Ignore storage failures.
+      }
       setStatus({ kind: 'success', message: result.message })
       return
     }
@@ -232,6 +295,10 @@ export function SubscribePopup({
     }
 
     setStatus({ kind: result.kind, message: result.message })
+    // Return focus to the email field for correction.
+    window.requestAnimationFrame(() => {
+      emailInputRef.current?.focus()
+    })
   }
 
   if (!open) return null
@@ -280,7 +347,7 @@ export function SubscribePopup({
 
   return (
     <div
-      className="fixed inset-0 z-[95] flex items-end justify-center bg-studio-deep/88 p-0 backdrop-blur-md sm:items-center sm:p-4"
+      className="fixed inset-0 z-[120] flex items-end justify-center bg-studio-deep/88 p-0 backdrop-blur-md sm:items-center sm:p-4"
       role="presentation"
       data-testid="subscribe-backdrop"
       onClick={dismiss}
@@ -388,6 +455,7 @@ export function SubscribePopup({
                   onSubmit={onSubmit}
                   noValidate
                   data-testid="subscribe-form"
+                  aria-busy={busy || undefined}
                 >
                   <label className="sr-only" htmlFor="yc-subscribe-email">
                     Email address
@@ -401,9 +469,11 @@ export function SubscribePopup({
                     inputMode="email"
                     enterKeyHint="send"
                     required
-                    disabled={busy}
+                    readOnly={busy}
+                    aria-disabled={busy || undefined}
                     value={email}
                     onChange={(event) => {
+                      if (busy) return
                       setEmail(event.target.value)
                       if (
                         status.kind === 'invalid' ||
@@ -422,10 +492,11 @@ export function SubscribePopup({
                         : descriptionId
                     }
                     placeholder="Your email address"
-                    className="w-full rounded-sm border border-white/12 bg-studio-lift px-4 py-3 text-base text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-gold/55 focus:ring-2 focus:ring-gold/25 disabled:opacity-60"
+                    className="w-full rounded-sm border border-white/12 bg-studio-lift px-4 py-3 text-base text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-gold/55 focus:ring-2 focus:ring-gold/25 read-only:opacity-60"
                     data-testid="subscribe-email"
                   />
                   <button
+                    ref={submitButtonRef}
                     type="submit"
                     disabled={busy}
                     className="inline-flex w-full items-center justify-center bg-gold px-5 py-3.5 font-condensed text-sm font-bold uppercase tracking-[0.18em] text-studio-deep transition hover:bg-gold-deep hover:text-ink disabled:cursor-wait disabled:opacity-70"
@@ -439,6 +510,7 @@ export function SubscribePopup({
                 </form>
               ) : (
                 <button
+                  ref={doneButtonRef}
                   type="button"
                   onClick={dismiss}
                   className="inline-flex w-full items-center justify-center bg-gold px-5 py-3.5 font-condensed text-sm font-bold uppercase tracking-[0.18em] text-studio-deep transition hover:bg-gold-deep hover:text-ink"
