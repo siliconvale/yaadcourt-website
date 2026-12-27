@@ -282,7 +282,7 @@ export function CastShowcase() {
     <section
       id="cast"
       ref={sectionRef}
-      className="reveal relative min-w-0 overflow-x-clip bg-studio-deep px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+      className="reveal relative min-w-0 scroll-mt-24 overflow-x-clip bg-studio-deep px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(235,210,121,0.08),_transparent_55%)]" />
       <div className="relative mx-auto max-w-7xl min-w-0">

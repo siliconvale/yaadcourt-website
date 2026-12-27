@@ -8,7 +8,7 @@ export function Courtroom() {
     <section
       id="courtroom"
       ref={sectionRef}
-      className="reveal relative min-w-0 overflow-x-clip bg-studio"
+      className="reveal relative min-w-0 scroll-mt-24 overflow-x-clip bg-studio"
     >
       <div className="grid min-w-0 lg:grid-cols-2">
         <div className="relative min-h-[22rem] min-w-0 overflow-hidden sm:min-h-[28rem]">

@@ -37,7 +37,7 @@ export function EpisodeGuide({ onWatch }: EpisodeGuideProps) {
     <section
       id="episodes"
       ref={sectionRef}
-      className="reveal relative min-w-0 overflow-x-clip bg-studio px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
+      className="reveal relative min-w-0 scroll-mt-24 overflow-x-clip bg-studio px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px gold-rule opacity-70" />
       <div className="mx-auto max-w-7xl min-w-0">
