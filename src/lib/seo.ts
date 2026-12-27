@@ -12,7 +12,7 @@ export interface RouteSeo {
   jsonLd: Record<string, unknown>[]
 }
 
-const DEFAULT_IMAGE = `${SITE_ORIGIN}/assets/cast_studio_group_6cast.jpg`
+const DEFAULT_IMAGE = `${SITE_ORIGIN}/assets/cast_studio_group_7cast.jpg`
 
 export function absoluteUrl(path: string): string {
   if (path.startsWith('http')) return path
