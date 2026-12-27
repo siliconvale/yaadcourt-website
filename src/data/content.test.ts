@@ -223,8 +223,18 @@ describe('Yaad Court verified content integrity', () => {
     expect(kent?.role).toBe('Cross-Examiner')
     expect(kent?.role).not.toMatch(/case brief/i)
     expect(kent?.note).not.toMatch(/case brief/i)
+    expect(kent?.note).toBe(
+      'Brings the receipts — tests both sides with sourced public-record exhibits.',
+    )
+    expect(kent?.note).not.toMatch(/patois/i)
+    expect(kent?.note).not.toMatch(/cross-examin/i)
     const joy = CAST.find((member) => member.id === 'miss-joy')
     expect(joy?.role).toBe('Cross-Examiner')
+    expect(joy?.note).toBe(
+      '"The voice of the ground" — cuts straight through talking points to ask what everyday Jamaicans actually feel.',
+    )
+    expect(joy?.note).not.toMatch(/patois/i)
+    expect(joy?.note).not.toMatch(/cross-examin/i)
     const keisha = CAST.find((member) => member.id === 'keisha-brown')
     expect(keisha?.name).toBe('Keisha Brown')
     expect(keisha?.role).toBe('Cross-Examiner')
