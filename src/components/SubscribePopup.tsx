@@ -8,13 +8,17 @@ import {
   type ReactNode,
 } from 'react'
 import {
+  FALLBACK_MESSAGE,
   KIT_FORM,
   OPEN_DELAY_MS,
+  isKitGuardMessage,
+  isTrustedKitOrigin,
   rememberSubscribeCompleted,
   rememberSubscribeDismissed,
   shouldOfferSubscribe,
   subscribeToKit,
 } from '../lib/kitSubscribe'
+import { CloseIcon } from './MenuIcons'
 
 interface SubscribePopupProps {
   onOpenChange?: (open: boolean) => void
@@ -31,14 +35,28 @@ type FormStatus =
   | { kind: 'invalid'; message: string }
   | { kind: 'failure'; message: string }
   | { kind: 'unconfirmed'; message: string }
+  | { kind: 'quarantined'; url: string }
 
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
   const nodes = container.querySelectorAll<HTMLElement>(
-    'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
+    'a[href], button:not([disabled]), textarea, input, select, iframe, [tabindex]:not([tabindex="-1"])',
   )
   return [...nodes].filter(
     (node) =>
       !node.hasAttribute('disabled') && node.getAttribute('aria-hidden') !== 'true',
+  )
+}
+
+function LandingFallbackLink() {
+  return (
+    <a
+      href={KIT_FORM.landingPage}
+      target="_blank"
+      rel="noreferrer"
+      className="mt-2 inline-flex font-condensed text-sm font-semibold uppercase tracking-[0.16em] text-gold underline-offset-4 hover:underline"
+    >
+      Open episode alerts form
+    </a>
   )
 }
 
@@ -50,6 +68,7 @@ export function SubscribePopup({
   const [open, setOpen] = useState(false)
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<FormStatus>({ kind: 'idle' })
+  const [guardHeight, setGuardHeight] = useState(320)
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const emailInputRef = useRef<HTMLInputElement | null>(null)
   const closeButtonRef = useRef<HTMLButtonElement | null>(null)
@@ -58,6 +77,7 @@ export function SubscribePopup({
   const titleId = useId()
   const descriptionId = useId()
   const errorId = useId()
+  const guardTitleId = useId()
 
   useEffect(() => {
     statusRef.current = status
@@ -95,10 +115,14 @@ export function SubscribePopup({
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    const focusEmail = () => {
+    const focusEntry = () => {
+      if (statusRef.current.kind === 'quarantined') {
+        closeButtonRef.current?.focus()
+        return
+      }
       emailInputRef.current?.focus()
     }
-    const frame = window.requestAnimationFrame(focusEmail)
+    const frame = window.requestAnimationFrame(focusEntry)
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -144,9 +168,53 @@ export function SubscribePopup({
     }
   }, [open, dismiss])
 
+  useEffect(() => {
+    if (status.kind !== 'quarantined') return
+    closeButtonRef.current?.focus()
+  }, [status])
+
+  useEffect(() => {
+    if (status.kind !== 'quarantined') return
+
+    const onMessage = (event: MessageEvent) => {
+      if (!isTrustedKitOrigin(event.origin)) return
+      if (!isKitGuardMessage(event.data)) return
+
+      if (event.data.name === 'ckjs:guard:size') {
+        const nextHeight = Number(event.data.height)
+        if (Number.isFinite(nextHeight) && nextHeight > 0) {
+          setGuardHeight(Math.min(Math.max(nextHeight, 180), 520))
+        }
+        return
+      }
+
+      if (event.data.name === 'ckjs:guard:confirmed') {
+        rememberSubscribeCompleted()
+        setStatus({ kind: 'success', message: KIT_FORM.successMessage })
+        return
+      }
+
+      if (event.data.name === 'ckjs:guard:failed') {
+        setStatus({
+          kind: 'failure',
+          message: FALLBACK_MESSAGE,
+        })
+      }
+    }
+
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [status])
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (status.kind === 'submitting' || status.kind === 'success') return
+    if (
+      status.kind === 'submitting' ||
+      status.kind === 'success' ||
+      status.kind === 'quarantined'
+    ) {
+      return
+    }
 
     setStatus({ kind: 'submitting' })
     const result = await subscribe(email)
@@ -157,20 +225,28 @@ export function SubscribePopup({
       return
     }
 
+    if (result.kind === 'quarantined') {
+      setGuardHeight(320)
+      setStatus({ kind: 'quarantined', url: result.url })
+      return
+    }
+
     setStatus({ kind: result.kind, message: result.message })
   }
 
   if (!open) return null
 
   const busy = status.kind === 'submitting'
-  const showForm = status.kind !== 'success'
-  const statusMessage =
+  const showForm =
+    status.kind === 'idle' ||
+    status.kind === 'submitting' ||
     status.kind === 'invalid' ||
     status.kind === 'failure' ||
-    status.kind === 'unconfirmed' ||
-    status.kind === 'success'
-      ? status.message
-      : null
+    status.kind === 'unconfirmed'
+  const showFailureFallback =
+    status.kind === 'invalid' ||
+    status.kind === 'failure' ||
+    status.kind === 'unconfirmed'
 
   let alertTone = 'border-white/15 bg-white/5 text-ink-muted'
   if (status.kind === 'success') {
@@ -182,7 +258,12 @@ export function SubscribePopup({
   }
 
   let statusNode: ReactNode = null
-  if (statusMessage) {
+  if (
+    status.kind === 'invalid' ||
+    status.kind === 'failure' ||
+    status.kind === 'unconfirmed' ||
+    status.kind === 'success'
+  ) {
     statusNode = (
       <div
         id={errorId}
@@ -191,17 +272,8 @@ export function SubscribePopup({
         data-testid="subscribe-status"
         className={`rounded-sm border px-3 py-2.5 text-sm leading-snug ${alertTone}`}
       >
-        <p>{statusMessage}</p>
-        {status.kind === 'unconfirmed' ? (
-          <a
-            href={KIT_FORM.landingPage}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-2 inline-flex font-condensed text-sm font-semibold uppercase tracking-[0.16em] text-gold underline-offset-4 hover:underline"
-          >
-            Open episode alerts form
-          </a>
-        ) : null}
+        <p>{status.message}</p>
+        {showFailureFallback ? <LandingFallbackLink /> : null}
       </div>
     )
   }
@@ -218,8 +290,12 @@ export function SubscribePopup({
         className="relative mb-[max(0.5rem,env(safe-area-inset-bottom))] flex w-full min-w-0 max-w-md max-h-[min(36rem,calc(100dvh-1rem))] flex-col overflow-y-auto overscroll-contain border border-white/10 bg-studio shadow-[0_40px_120px_rgba(0,0,0,0.65)] sm:mb-0 sm:rounded-sm"
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
+        aria-labelledby={
+          status.kind === 'quarantined' ? guardTitleId : titleId
+        }
+        aria-describedby={
+          status.kind === 'quarantined' ? undefined : descriptionId
+        }
         data-testid="subscribe-dialog"
         onClick={(event) => event.stopPropagation()}
       >
@@ -239,99 +315,139 @@ export function SubscribePopup({
             ref={closeButtonRef}
             type="button"
             onClick={dismiss}
-            className="shrink-0 rounded-sm px-3 py-2 font-condensed text-sm font-semibold uppercase tracking-[0.18em] text-ink-muted transition hover:bg-white/5 hover:text-ink"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm text-ink-muted transition hover:bg-white/5 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             aria-label="Close subscribe popup"
             data-testid="subscribe-close"
           >
-            Esc
+            <CloseIcon className="h-5 w-5" />
           </button>
         </div>
 
         <div className="relative flex flex-col gap-4 px-5 py-4 sm:px-6 sm:pb-6">
-          <div>
-            <p className="font-condensed text-sm font-semibold uppercase tracking-[0.28em] text-gold">
-              Episode alerts
-            </p>
-            <h2
-              id={titleId}
-              className="mt-2 font-display text-[clamp(1.85rem,5vw,2.35rem)] uppercase leading-[1.05] text-ink"
-            >
-              Never miss a Yaad Court episode
-            </h2>
-            <p
-              id={descriptionId}
-              className="mt-3 text-[1.05rem] leading-snug text-ink-muted"
-            >
-              Get an email whenever a new episode drops.
-            </p>
-          </div>
-
-          {statusNode}
-
-          {showForm ? (
-            <form
-              className="flex flex-col gap-3"
-              onSubmit={onSubmit}
-              noValidate
-              data-testid="subscribe-form"
-            >
-              <label className="sr-only" htmlFor="yc-subscribe-email">
-                Email address
-              </label>
-              <input
-                ref={emailInputRef}
-                id="yc-subscribe-email"
-                name="email_address"
-                type="email"
-                autoComplete="email"
-                inputMode="email"
-                enterKeyHint="send"
-                required
-                disabled={busy}
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value)
-                  if (
-                    status.kind === 'invalid' ||
-                    status.kind === 'failure' ||
-                    status.kind === 'unconfirmed'
-                  ) {
-                    setStatus({ kind: 'idle' })
-                  }
-                }}
-                aria-invalid={status.kind === 'invalid' ? true : undefined}
-                aria-describedby={
-                  status.kind === 'invalid' ||
-                  status.kind === 'failure' ||
-                  status.kind === 'unconfirmed'
-                    ? errorId
-                    : descriptionId
-                }
-                placeholder="Your email address"
-                className="w-full rounded-sm border border-white/12 bg-studio-lift px-4 py-3 text-base text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-gold/55 focus:ring-2 focus:ring-gold/25 disabled:opacity-60"
-                data-testid="subscribe-email"
+          {status.kind === 'quarantined' ? (
+            <div className="flex flex-col gap-3" data-testid="subscribe-guard">
+              <div>
+                <p className="font-condensed text-sm font-semibold uppercase tracking-[0.28em] text-gold">
+                  Quick verification
+                </p>
+                <h2
+                  id={guardTitleId}
+                  className="mt-2 font-display text-[clamp(1.6rem,4.5vw,2rem)] uppercase leading-[1.05] text-ink"
+                >
+                  Confirm your signup
+                </h2>
+                <p className="mt-3 text-[1.05rem] leading-snug text-ink-muted">
+                  Kit needs a quick check before we can send episode alerts.
+                </p>
+              </div>
+              <iframe
+                title="Kit signup verification"
+                src={status.url}
+                className="w-full rounded-sm border border-white/10 bg-white"
+                style={{ height: `${guardHeight}px` }}
+                data-testid="subscribe-guard-frame"
               />
-              <button
-                type="submit"
-                disabled={busy}
-                className="inline-flex w-full items-center justify-center bg-gold px-5 py-3.5 font-condensed text-sm font-bold uppercase tracking-[0.18em] text-studio-deep transition hover:bg-gold-deep hover:text-ink disabled:cursor-wait disabled:opacity-70"
-                data-testid="subscribe-submit"
-              >
-                {busy ? 'Sending…' : 'Notify me'}
-              </button>
               <p className="text-sm leading-snug text-ink-muted">
-                We respect your privacy. Unsubscribe at any time.
+                If the check does not load,{' '}
+                <a
+                  href={KIT_FORM.landingPage}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-gold underline-offset-4 hover:underline"
+                >
+                  open the episode alerts form
+                </a>
+                .
               </p>
-            </form>
+            </div>
           ) : (
-            <button
-              type="button"
-              onClick={dismiss}
-              className="inline-flex w-full items-center justify-center bg-gold px-5 py-3.5 font-condensed text-sm font-bold uppercase tracking-[0.18em] text-studio-deep transition hover:bg-gold-deep hover:text-ink"
-              data-testid="subscribe-done"
-            >
-              Got it
-            </button>
+            <>
+              <div>
+                <p className="font-condensed text-sm font-semibold uppercase tracking-[0.28em] text-gold">
+                  Episode alerts
+                </p>
+                <h2
+                  id={titleId}
+                  className="mt-2 font-display text-[clamp(1.85rem,5vw,2.35rem)] uppercase leading-[1.05] text-ink"
+                >
+                  Never miss a Yaad Court episode
+                </h2>
+                <p
+                  id={descriptionId}
+                  className="mt-3 text-[1.05rem] leading-snug text-ink-muted"
+                >
+                  Get an email whenever a new episode drops.
+                </p>
+              </div>
+
+              {statusNode}
+
+              {showForm ? (
+                <form
+                  className="flex flex-col gap-3"
+                  onSubmit={onSubmit}
+                  noValidate
+                  data-testid="subscribe-form"
+                >
+                  <label className="sr-only" htmlFor="yc-subscribe-email">
+                    Email address
+                  </label>
+                  <input
+                    ref={emailInputRef}
+                    id="yc-subscribe-email"
+                    name="email_address"
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    enterKeyHint="send"
+                    required
+                    disabled={busy}
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value)
+                      if (
+                        status.kind === 'invalid' ||
+                        status.kind === 'failure' ||
+                        status.kind === 'unconfirmed'
+                      ) {
+                        setStatus({ kind: 'idle' })
+                      }
+                    }}
+                    aria-invalid={status.kind === 'invalid' ? true : undefined}
+                    aria-describedby={
+                      status.kind === 'invalid' ||
+                      status.kind === 'failure' ||
+                      status.kind === 'unconfirmed'
+                        ? errorId
+                        : descriptionId
+                    }
+                    placeholder="Your email address"
+                    className="w-full rounded-sm border border-white/12 bg-studio-lift px-4 py-3 text-base text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-gold/55 focus:ring-2 focus:ring-gold/25 disabled:opacity-60"
+                    data-testid="subscribe-email"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="inline-flex w-full items-center justify-center bg-gold px-5 py-3.5 font-condensed text-sm font-bold uppercase tracking-[0.18em] text-studio-deep transition hover:bg-gold-deep hover:text-ink disabled:cursor-wait disabled:opacity-70"
+                    data-testid="subscribe-submit"
+                  >
+                    {busy ? 'Sending…' : 'Notify me'}
+                  </button>
+                  <p className="text-sm leading-snug text-ink-muted">
+                    We respect your privacy. Unsubscribe at any time.
+                  </p>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={dismiss}
+                  className="inline-flex w-full items-center justify-center bg-gold px-5 py-3.5 font-condensed text-sm font-bold uppercase tracking-[0.18em] text-studio-deep transition hover:bg-gold-deep hover:text-ink"
+                  data-testid="subscribe-done"
+                >
+                  Got it
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>

@@ -4,10 +4,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   DISMISS_DAYS,
+  FALLBACK_MESSAGE,
   KIT_FORM,
   SUBSCRIBE_STORAGE,
   isSubscribeCompleted,
   isSubscribeDismissed,
+  isTrustedKitGuardUrl,
+  isTrustedKitOrigin,
   isValidEmailAddress,
   rememberSubscribeCompleted,
   rememberSubscribeDismissed,
@@ -152,5 +155,67 @@ describe('subscribeToKit', () => {
       kind: 'failure',
       message: 'Service unavailable',
     })
+  })
+
+  it('returns a quarantined guard URL only when it is on a trusted Kit host', async () => {
+    const guardUrl = 'https://app.kit.com/forms/guards/example-token'
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            consent: { enabled: false },
+            status: 'quarantined',
+            url: guardUrl,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+    )
+
+    const result = await subscribeToKit('fan@example.com', fetchImpl)
+    expect(result).toEqual({ ok: false, kind: 'quarantined', url: guardUrl })
+  })
+
+  it('rejects quarantined responses whose guard URL is not on Kit', async () => {
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            status: 'quarantined',
+            url: 'https://evil.example/phishing',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+    )
+
+    const result = await subscribeToKit('fan@example.com', fetchImpl)
+    expect(result).toEqual({
+      ok: false,
+      kind: 'unconfirmed',
+      message: FALLBACK_MESSAGE,
+    })
+  })
+})
+
+describe('Kit guard URL trust', () => {
+  it('accepts Kit and ConvertKit https app origins only', () => {
+    expect(isTrustedKitOrigin('https://app.kit.com')).toBe(true)
+    expect(isTrustedKitOrigin('https://app.convertkit.com')).toBe(true)
+    expect(isTrustedKitOrigin('https://evil.example')).toBe(false)
+
+    expect(isTrustedKitGuardUrl('https://app.kit.com/forms/guards/abc')).toBe(
+      true,
+    )
+    expect(
+      isTrustedKitGuardUrl('https://app.convertkit.com/forms/guards/abc'),
+    ).toBe(true)
+    expect(isTrustedKitGuardUrl('http://app.kit.com/forms/guards/abc')).toBe(
+      false,
+    )
+    expect(
+      isTrustedKitGuardUrl('https://user:pass@app.kit.com/forms/guards/abc'),
+    ).toBe(false)
+    expect(isTrustedKitGuardUrl('https://evil.example/forms/guards/abc')).toBe(
+      false,
+    )
   })
 })

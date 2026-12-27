@@ -132,7 +132,7 @@ describe('SubscribePopup', () => {
     expect(screen.queryByTestId('subscribe-form')).toBeNull()
   })
 
-  it('surfaces invalid and failure states without marking subscribed', async () => {
+  it('surfaces invalid and failure states with a Kit landing fallback', async () => {
     const subscribe = vi
       .fn(async (_email: string): Promise<KitSubscribeResult> => ({
         ok: false,
@@ -162,6 +162,11 @@ describe('SubscribePopup', () => {
         'Email Address is invalid',
       )
     })
+    expect(
+      screen.getByRole('link', { name: /open episode alerts form/i }).getAttribute(
+        'href',
+      ),
+    ).toBe(KIT_FORM.landingPage)
     expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.subscribed)).toBeNull()
 
     fireEvent.change(screen.getByTestId('subscribe-email'), {
@@ -174,6 +179,9 @@ describe('SubscribePopup', () => {
         'Service unavailable',
       )
     })
+    expect(
+      screen.getAllByRole('link', { name: /open episode alerts form/i }).length,
+    ).toBeGreaterThan(0)
     expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.subscribed)).toBeNull()
   })
 
@@ -199,6 +207,105 @@ describe('SubscribePopup', () => {
     const link = screen.getByRole('link', { name: /open episode alerts form/i })
     expect(link.getAttribute('href')).toBe(KIT_FORM.landingPage)
     expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.subscribed)).toBeNull()
+  })
+
+  it('loads a Kit guard iframe for quarantined signups and completes only on trusted confirm', async () => {
+    const guardUrl = 'https://app.kit.com/forms/guards/example-token'
+    const subscribe = vi.fn(async (): Promise<KitSubscribeResult> => ({
+      ok: false,
+      kind: 'quarantined',
+      url: guardUrl,
+    }))
+    await openPopup(<SubscribePopup openDelayMs={10} subscribe={subscribe} />)
+
+    fireEvent.change(screen.getByTestId('subscribe-email'), {
+      target: { value: 'fan@example.com' },
+    })
+    fireEvent.submit(screen.getByTestId('subscribe-form'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('subscribe-guard-frame')).toBeTruthy()
+    })
+    const frame = screen.getByTestId('subscribe-guard-frame')
+    expect(frame.getAttribute('src')).toBe(guardUrl)
+    expect(screen.queryByTestId('subscribe-form')).toBeNull()
+    expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.subscribed)).toBeNull()
+
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: 'https://evil.example',
+          data: { name: 'ckjs:guard:confirmed' },
+        }),
+      )
+    })
+    expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.subscribed)).toBeNull()
+    expect(screen.getByTestId('subscribe-guard-frame')).toBeTruthy()
+
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: 'https://app.kit.com',
+          data: { name: 'ckjs:guard:confirmed' },
+        }),
+      )
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('subscribe-status').textContent).toContain(
+        'check your email to confirm',
+      )
+    })
+    expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.subscribed)).toBe('1')
+    expect(screen.queryByTestId('subscribe-guard-frame')).toBeNull()
+  })
+
+  it('does not claim success when Kit guard verification fails', async () => {
+    const subscribe = vi.fn(async (): Promise<KitSubscribeResult> => ({
+      ok: false,
+      kind: 'quarantined',
+      url: 'https://app.kit.com/forms/guards/example-token',
+    }))
+    await openPopup(<SubscribePopup openDelayMs={10} subscribe={subscribe} />)
+
+    fireEvent.change(screen.getByTestId('subscribe-email'), {
+      target: { value: 'fan@example.com' },
+    })
+    fireEvent.submit(screen.getByTestId('subscribe-form'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('subscribe-guard-frame')).toBeTruthy()
+    })
+
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: 'https://app.kit.com',
+          data: { name: 'ckjs:guard:failed' },
+        }),
+      )
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('subscribe-status').textContent).toContain(
+        'could not finish',
+      )
+    })
+    expect(window.localStorage.getItem(SUBSCRIBE_STORAGE.subscribed)).toBeNull()
+    expect(
+      screen.getByRole('link', { name: /open episode alerts form/i }).getAttribute(
+        'href',
+      ),
+    ).toBe(KIT_FORM.landingPage)
+  })
+
+  it('uses an accessible X close control instead of Esc text', async () => {
+    await openPopup(<SubscribePopup openDelayMs={10} />)
+
+    const close = screen.getByTestId('subscribe-close')
+    expect(close.getAttribute('aria-label')).toBe('Close subscribe popup')
+    expect(close.textContent?.toLowerCase().includes('esc')).toBe(false)
+    expect(close.querySelector('svg')).toBeTruthy()
   })
 
   it('keeps branding and copy free of banned marketing words', async () => {

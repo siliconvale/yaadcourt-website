@@ -8,6 +8,12 @@ export const KIT_FORM = {
     'Success! Now check your email to confirm your subscription.',
 } as const
 
+/** Origins allowed for Kit guard iframes and postMessage (Kit + ConvertKit). */
+export const KIT_TRUSTED_ORIGINS = [
+  'https://app.kit.com',
+  'https://app.convertkit.com',
+] as const
+
 export const SUBSCRIBE_STORAGE = {
   dismissedUntil: 'yc.subscribe.dismissedUntil',
   subscribed: 'yc.subscribe.subscribed',
@@ -18,9 +24,13 @@ export const DISMISS_DAYS = 15
 
 export const OPEN_DELAY_MS = 900
 
+export const FALLBACK_MESSAGE =
+  'We could not finish signing you up from this page. Open the episode alerts form to complete it.'
+
 export type KitSubscribeResult =
   | { ok: true; message: string }
   | { ok: false; kind: 'invalid' | 'failure' | 'unconfirmed'; message: string }
+  | { ok: false; kind: 'quarantined'; url: string }
 
 interface KitErrorPayload {
   fields?: string[]
@@ -29,8 +39,10 @@ interface KitErrorPayload {
 
 interface KitJsonPayload {
   status?: string
+  url?: string
   errors?: KitErrorPayload
   message?: string
+  consent?: { enabled?: boolean }
 }
 
 function canUseStorage(): boolean {
@@ -88,6 +100,35 @@ export function isValidEmailAddress(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
 
+export function isTrustedKitOrigin(origin: string): boolean {
+  return (KIT_TRUSTED_ORIGINS as readonly string[]).includes(origin)
+}
+
+/**
+ * Only allow https guard pages on Kit's app hosts (no path tricks via credentials).
+ */
+export function isTrustedKitGuardUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol !== 'https:') return false
+    if (parsed.username || parsed.password) return false
+    return isTrustedKitOrigin(parsed.origin)
+  } catch {
+    return false
+  }
+}
+
+export function isKitGuardMessage(
+  data: unknown,
+): data is { name: string; height?: number; width?: number; visitor?: unknown } {
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    'name' in data &&
+    typeof (data as { name: unknown }).name === 'string'
+  )
+}
+
 function kitErrorMessage(payload: KitJsonPayload | null): string {
   const messages = payload?.errors?.messages?.filter(Boolean)
   if (messages && messages.length > 0) {
@@ -107,6 +148,7 @@ function isEmailFieldError(payload: KitJsonPayload | null): boolean {
 /**
  * Submit to Kit the same way ck.5.js does: multipart FormData + Accept JSON.
  * Never treats an unread/opaque response as success.
+ * Quarantined responses return a trusted guard URL for iframe verification.
  */
 export async function subscribeToKit(
   email: string,
@@ -163,6 +205,18 @@ export async function subscribeToKit(
 
   if (response.ok && payload?.status === 'success') {
     return { ok: true, message: KIT_FORM.successMessage }
+  }
+
+  if (response.ok && payload?.status === 'quarantined') {
+    const guardUrl = typeof payload.url === 'string' ? payload.url.trim() : ''
+    if (guardUrl && isTrustedKitGuardUrl(guardUrl)) {
+      return { ok: false, kind: 'quarantined', url: guardUrl }
+    }
+    return {
+      ok: false,
+      kind: 'unconfirmed',
+      message: FALLBACK_MESSAGE,
+    }
   }
 
   // Kit may return 200 with a non-success status, or 4xx with error JSON.
