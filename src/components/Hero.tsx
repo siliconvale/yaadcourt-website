@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { PlayableVideo } from '../data/content'
 import { SHOW } from '../data/content'
 
@@ -6,11 +7,19 @@ interface HeroProps {
   onWatch: (video: PlayableVideo) => void
 }
 
+/**
+ * Cover framing (source 1920×1080):
+ * - Tallest cast head-tops sit ~25–26% down the frame (Judge); others slightly lower.
+ * - Group body ~15%→83% horizontally; hair/pose extends roughly 12%→90%.
+ * Scale above 100vw so the group fills most of the viewport with modest side
+ * margins, then lift so head-tops sit ~12–24px under the fixed nav.
+ * Global `img { max-width:100% }` is overridden with `max-w-none`.
+ */
 export function Hero({ featured, onWatch }: HeroProps) {
   return (
     <section
       id="top"
-      className="relative isolate min-h-[100svh] min-w-0 overflow-x-clip bg-[#0D1218]"
+      className="relative isolate min-h-[100svh] min-w-0 overflow-x-clip bg-[#0D1218] [--hero-scale:1.32] [--hero-head:0.255] [--hero-nav-gap:4.85rem] md:[--hero-scale:1.38] md:[--hero-nav-gap:5rem]"
       data-testid="hero"
     >
       {/* True full-bleed cast cover from y=0, edge-to-edge — not a boxed image layer. */}
@@ -21,7 +30,17 @@ export function Hero({ featured, onWatch }: HeroProps) {
           width={1920}
           height={1080}
           data-testid="hero-cast-group"
-          className="absolute inset-x-0 top-0 h-auto w-full object-cover object-top max-md:aspect-video md:h-[min(75vh,56.25vw)] md:min-h-[min(75vh,56.25vw)] md:max-h-[min(100svh,56.25vw)]"
+          className="absolute h-auto max-w-none object-cover object-top"
+          style={
+            {
+              width: 'calc(var(--hero-scale) * 100vw)',
+              // Center, then nudge left so Kent stays fully in frame as we zoom.
+              left: 'calc(50% - 1vw)',
+              transform: 'translateX(-50%)',
+              // Lift so the ~25.5% head line lands at --hero-nav-gap below the viewport top.
+              top: 'calc(var(--hero-nav-gap) - var(--hero-head) * var(--hero-scale) * 56.25vw)',
+            } as CSSProperties
+          }
         />
       </div>
 
@@ -31,10 +50,16 @@ export function Hero({ featured, onWatch }: HeroProps) {
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-20 bg-gradient-to-b from-[#0D1218]/55 via-[#0D1218]/20 to-transparent sm:h-24"
       />
 
-      {/* Feather the 16:9 photo band into studio so it never reads as a boxed strip. */}
+      {/* Feather the photo band into studio so it never reads as a boxed strip. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[min(56.25vw,42vh)] -z-10 h-24 -translate-y-full bg-gradient-to-t from-[#0D1218] to-transparent md:top-[min(75vh,56.25vw)] md:h-32"
+        className="pointer-events-none absolute inset-x-0 -z-10 h-28 -translate-y-full bg-gradient-to-t from-[#0D1218] to-transparent md:h-36"
+        style={
+          {
+            // Photo bottom ≈ nav-gap + (1 - head) * scaled height
+            top: 'calc(var(--hero-nav-gap) + (1 - var(--hero-head)) * var(--hero-scale) * 56.25vw)',
+          } as CSSProperties
+        }
       />
 
       {/* Bottom-up dark studio feather into #0D1218 — no heavy opaque left wall. */}
@@ -50,10 +75,19 @@ export function Hero({ featured, onWatch }: HeroProps) {
       <div className="ambient-pulse pointer-events-none absolute -left-24 top-32 -z-10 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-0 -z-10 h-80 w-80 rounded-full bg-emerald/15 blur-3xl" />
 
-      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-7xl flex-col px-4 pb-8 pt-[max(6.5rem,calc(56.25vw-3.5rem))] sm:px-6 sm:pb-12 md:px-6 md:pb-10 md:pt-0 lg:px-8 lg:pb-14">
-        {/* Desktop: clear cast chins (Keisha→Kent), then seat copy in the studio feather below. */}
+      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-7xl flex-col px-4 pb-8 pt-0 sm:px-6 sm:pb-12 md:px-6 md:pb-10 lg:px-8 lg:pb-14">
+        {/*
+          Seat copy below cast chins (~50% down the source). Chin line from viewport top:
+          nav-gap + (0.50 - head) * scaledHeight. Logo must clear faces.
+        */}
         <div
-          className="hidden min-h-[min(52vh,calc(56.25vw*0.62))] flex-1 md:block lg:min-h-[min(52.5vh,calc(56.25vw*0.62))]"
+          className="shrink-0"
+          style={
+            {
+              minHeight:
+                'calc(var(--hero-nav-gap) + (0.50 - var(--hero-head)) * var(--hero-scale) * 56.25vw + 0.5rem)',
+            } as CSSProperties
+          }
           aria-hidden="true"
         />
 
