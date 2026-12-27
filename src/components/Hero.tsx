@@ -16,10 +16,10 @@ export function Hero({ featured, onWatch }: HeroProps) {
       {/* True full-bleed cast cover from y=0, edge-to-edge — not a boxed image layer. */}
       <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
         <img
-          src="/assets/cast_studio_group_6cast.jpg"
-          alt="Yaad Court studio group portrait of the cast — Miss Joy, Simone Grant, Judge Barrington Reid, Devon Clarke, Keisha Brown, and Mr. Kent Blake"
-          width={1280}
-          height={720}
+          src="/assets/cast_studio_group_7cast.jpg"
+          alt="Yaad Court studio group portrait of the seven-member cast — Keisha Brown, Miss Joy, Simone Grant, Judge Barrington Reid, Devon Clarke, Andre Mullings, and Mr. Kent Blake"
+          width={1920}
+          height={1080}
           data-testid="hero-cast-group"
           className="absolute inset-x-0 top-0 h-auto w-full object-cover object-top max-md:aspect-video md:h-[min(75vh,56.25vw)] md:min-h-[min(75vh,56.25vw)] md:max-h-[min(100svh,56.25vw)]"
         />
@@ -51,7 +51,7 @@ export function Hero({ featured, onWatch }: HeroProps) {
       <div className="pointer-events-none absolute bottom-0 right-0 -z-10 h-80 w-80 rounded-full bg-emerald/15 blur-3xl" />
 
       <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-7xl flex-col px-4 pb-8 pt-[max(6.5rem,calc(56.25vw-3.5rem))] sm:px-6 sm:pb-12 md:px-6 md:pb-10 md:pt-0 lg:px-8 lg:pb-14">
-        {/* Desktop: clear Miss Joy's chin, then seat copy over her shoulder/chest in the feather. */}
+        {/* Desktop: clear cast chins (Keisha→Kent), then seat copy in the studio feather below. */}
         <div
           className="hidden min-h-[min(52vh,calc(56.25vw*0.62))] flex-1 md:block lg:min-h-[min(52.5vh,calc(56.25vw*0.62))]"
           aria-hidden="true"

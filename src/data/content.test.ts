@@ -191,7 +191,7 @@ describe('Yaad Court verified content integrity', () => {
       'logo_v4_gavel.png',
       'corner_logo_v5_bug.png',
       'court_wide_5cast_v3.jpg',
-      'cast_studio_group_6cast.jpg',
+      'cast_studio_group_7cast.jpg',
       'set_judge_angle.jpg',
       'set_floor_angle.jpg',
     ]) {
