@@ -293,14 +293,6 @@ export function CastShowcase() {
           <h2 className="mt-3 font-display text-[clamp(2.2rem,4.5vw,3.6rem)] uppercase leading-[0.95] text-ink">
             Cast
           </h2>
-          <p className="mt-3 max-w-2xl text-base text-ink-muted break-words sm:text-lg md:hidden">
-            Recurring characters. Real Jamaican disputes. Swipe the portraits and read each
-            broadcast dossier below.
-          </p>
-          <p className="mt-3 hidden max-w-2xl text-base text-ink-muted break-words sm:text-lg md:block">
-            Recurring characters. Real Jamaican disputes. Meet the bench and the floor — every
-            dossier is on the card.
-          </p>
         </div>
 
         <MobileCastCarousel
