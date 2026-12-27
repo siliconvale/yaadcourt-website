@@ -170,6 +170,18 @@ describe('CastShowcase desktop grid', () => {
   it('does not tell desktop users to select a portrait for the dossier', () => {
     render(<CastShowcase />)
     expect(screen.queryByText(/Select a portrait to open the broadcast dossier/i)).toBeNull()
-    expect(screen.getByText(/every dossier is on the card/i)).toBeTruthy()
+  })
+
+  it('does not render the recurring-characters intro blurb', () => {
+    render(<CastShowcase />)
+
+    expect(screen.queryByText(/Recurring characters/i)).toBeNull()
+    expect(screen.queryByText(/Real Jamaican disputes/i)).toBeNull()
+    expect(screen.queryByText(/Swipe the portraits and read each/i)).toBeNull()
+    expect(screen.queryByText(/every dossier is on the card/i)).toBeNull()
+    expect(screen.queryByText(/Meet the bench and the floor/i)).toBeNull()
+
+    expect(screen.getByText('The Bench & The Floor')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'Cast' })).toBeTruthy()
   })
 })
