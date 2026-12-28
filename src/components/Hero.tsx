@@ -8,18 +8,18 @@ interface HeroProps {
 }
 
 /**
- * Cover framing (source 1920×1080):
- * - Tallest cast head-tops sit ~25–26% down the frame (Judge).
- * - Group spans ~12%→90% horizontally (Keisha→Kent); midpoint ~51%.
- * Scale ~1.20 so the group fills most of the viewport with ~3% side margins,
- * center the group (not the raw frame), then lift so head-tops sit ~12–24px
- * under the fixed nav. Global `img { max-width:100% }` → `max-w-none`.
+ * Cover framing (source 1920×1080, Whitney Salazar studio-v2):
+ * - Tallest cast head-tops sit ~24–26% down the frame (Judge).
+ * - Group spans ~9%→90% horizontally (Keisha hair→Kent shoulder); midpoint ~50%.
+ * Scale ~1.12–1.14 so all seven stay inside the viewport (no side clipping),
+ * center the group, then lift so head-tops sit ~12–24px under the fixed nav.
+ * Global `img { max-width:100% }` → `max-w-none`.
  */
 export function Hero({ featured, onWatch }: HeroProps) {
   return (
     <section
       id="top"
-      className="relative isolate min-h-0 min-w-0 overflow-x-clip bg-[#0D1218] landscape:min-h-[100svh] [--hero-scale:1.18] [--hero-head:0.255] [--hero-nav-gap:4.5rem] [--hero-fade-from:0.42] [--hero-fade-mid:0.62] [--hero-fade-end:0.78] md:[--hero-scale:1.20] md:[--hero-nav-gap:5rem] md:[--hero-fade-from:0.48] md:[--hero-fade-mid:0.68] md:[--hero-fade-end:0.84] xl:[--hero-fade-from:0.88] xl:[--hero-fade-mid:0.95] xl:[--hero-fade-end:1]"
+      className="relative isolate min-h-0 min-w-0 overflow-x-clip bg-[#0D1218] landscape:min-h-[100svh] [--hero-scale:1.12] [--hero-head:0.25] [--hero-nav-gap:4.5rem] [--hero-fade-from:0.42] [--hero-fade-mid:0.62] [--hero-fade-end:0.78] md:[--hero-scale:1.14] md:[--hero-nav-gap:5rem] md:[--hero-fade-from:0.48] md:[--hero-fade-mid:0.68] md:[--hero-fade-end:0.84] xl:[--hero-fade-from:0.88] xl:[--hero-fade-mid:0.95] xl:[--hero-fade-end:1]"
       data-testid="hero"
     >
       {/* True full-bleed cast cover from y=0, edge-to-edge — not a boxed image layer. */}
@@ -34,10 +34,10 @@ export function Hero({ featured, onWatch }: HeroProps) {
           style={
             {
               width: 'calc(var(--hero-scale) * 100vw)',
-              // Center the group (source mid ~51%), not the raw 50% frame mid.
-              left: 'calc(50% - (0.51 - 0.5) * var(--hero-scale) * 100vw)',
+              // Center the group (source mid ~50%).
+              left: '50%',
               transform: 'translateX(-50%)',
-              // Lift so the ~25.5% head line lands at --hero-nav-gap below the viewport top.
+              // Lift so the ~25% head line lands at --hero-nav-gap below the viewport top.
               top: 'calc(var(--hero-nav-gap) - var(--hero-head) * var(--hero-scale) * 56.25vw)',
               // Dissolve the photo itself before its hard bottom edge (white = visible for luminance masks).
               // Mobile/tablet fade well above the crop; desktop only softens the very bottom.
@@ -63,7 +63,7 @@ export function Hero({ featured, onWatch }: HeroProps) {
           style={
             {
               width: 'calc(var(--hero-scale) * 100vw)',
-              left: 'calc(50% - (0.51 - 0.5) * var(--hero-scale) * 100vw)',
+              left: '50%',
               transform: 'translateX(-50%)',
               top: 'calc(var(--hero-nav-gap) - var(--hero-head) * var(--hero-scale) * 56.25vw + var(--hero-fade-from) * var(--hero-scale) * 56.25vw)',
               height:
