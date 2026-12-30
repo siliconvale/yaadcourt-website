@@ -32,4 +32,5 @@ Each story needs:
 
 - `ep1-rural-school-bus-programme` — Episode 1 (`vrpcV_dSm4w`) + Short `TvFvB1MDBlk`
 - `ep2-cham-im-done-protest-or-line-too-far` — Episode 2 (`ozKXCUQBck4`)
+- `ep3-police-killings-safer-jamaica` — Episode 3 (`gSf7p-2vXdM`) + Shorts `XLsqSJsLLC8`, `vwX5PrSJ5tk`
 - `info-corner-police-body-cameras` — Info Corner (`ptCdeJse_vA`)

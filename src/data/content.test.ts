@@ -203,11 +203,24 @@ describe('Yaad Court verified content integrity', () => {
     )
   })
 
-  it('features EP 2 as the latest playable episode', () => {
+  it('features EP 3 as the latest playable episode', () => {
     const featured = VIDEOS.filter((video) => video.featured)
     expect(featured).toHaveLength(1)
-    expect(featured[0]?.id).toBe('ep-2')
-    expect(featured[0]?.youtubeId).toBe('ozKXCUQBck4')
+    expect(featured[0]?.id).toBe('ep-3')
+    expect(featured[0]?.youtubeId).toBe('gSf7p-2vXdM')
+    expect(featured[0]?.title).toBe(
+      '271 Killed by Police — Is This Really a Safer Jamaica?',
+    )
+    expect(featured[0]?.title).not.toMatch(/487/)
+    expect(JSON.stringify(VIDEOS)).not.toMatch(/487/)
+  })
+
+  it('lists EP 3 as released and keeps it off the upcoming docket', () => {
+    const ep3 = VIDEOS.find((video) => video.id === 'ep-3')
+    expect(ep3?.kind).toBe('episode')
+    expect(ep3?.youtubeId).toBe('gSf7p-2vXdM')
+    expect(DOCKET.some((item) => item.id === 'ep-3')).toBe(false)
+    expect(VIDEOS.some((video) => video.youtubeId === 'XLsqSJsLLC8')).toBe(true)
   })
 
   it('locks EP-approved cast roles for Devon, Andre, and Kent', () => {
@@ -256,7 +269,7 @@ describe('Yaad Court verified content integrity', () => {
       readFileSync(resolve(process.cwd(), 'package.json'), 'utf-8'),
     ) as { version: string }
 
-    expect(packageJson.version).toBe('1.1.5')
+    expect(packageJson.version).toBe('1.1.6')
     expect(SHOW.disclaimer).toContain('balanced, non-partisan commentary')
     expect(SHOW.credits).toContain('Desmond Campbell')
     expect(SHOW.schedule).toBe('Sundays & Thursdays · 6 PM JA')

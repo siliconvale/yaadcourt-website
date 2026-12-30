@@ -1,5 +1,8 @@
-ONLY embed these 4 live public YouTube IDs (all other scheduled Shorts IDs are currently HTTP 403/private):
+ONLY embed these live public YouTube IDs (all other scheduled Shorts IDs are currently HTTP 403/private):
 - vrpcV_dSm4w (Ep 1 full episode)
 - TvFvB1MDBlk (Ep 1 Short)
 - ozKXCUQBck4 (Ep 2 full episode)
 - ptCdeJse_vA (Info Corner: Police Body Cameras)
+- gSf7p-2vXdM (Ep 3 full episode)
+- XLsqSJsLLC8 (Ep 3 Dramatisation Short)
+- vwX5PrSJ5tk (IC-S01 Short: How Police Body Cameras Actually Work)
