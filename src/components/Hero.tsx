@@ -157,7 +157,7 @@ export function Hero({ featured, onWatch }: HeroProps) {
                 aria-hidden="true"
                 className="inline-flex h-0 w-0 border-y-[7px] border-y-transparent border-l-[12px] border-l-studio-deep"
               />
-              Watch Ep. 2
+              Watch Ep. 3
             </button>
             <a
               href="#episodes"
@@ -196,7 +196,8 @@ export function Hero({ featured, onWatch }: HeroProps) {
             </div>
             <div className="min-w-0 px-4 py-4 sm:px-5">
               <p className="font-condensed text-xs font-semibold uppercase tracking-[0.24em] text-gold">
-                Featured · {featured.label} · {featured.runtime}
+                Featured · {featured.label}
+                {featured.runtime ? ` · ${featured.runtime}` : ''}
               </p>
               <p className="mt-2 font-display text-xl uppercase leading-tight text-ink break-words sm:text-2xl">
                 {featured.title}

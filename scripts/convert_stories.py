@@ -42,6 +42,35 @@ META = {
         "exhibitDir": "ep2",
         "shorts": [],
     },
+    "ep3-police-killings-safer-jamaica": {
+        "episodeNumber": 3,
+        "publishedAt": "2026-12-27",
+        "readTimeMinutes": 20,
+        "category": "National Debate",
+        "tags": [
+            "police",
+            "body cameras",
+            "crime",
+            "accountability",
+            "episode-3",
+        ],
+        "heroImage": "/assets/gSf7p-2vXdM_maxresdefault.jpg",
+        "heroAlt": "Yaad Court Episode 3 — 271 Killed by Police",
+        "youtubeVideoId": "gSf7p-2vXdM",
+        "exhibitDir": "ep3",
+        "shorts": [
+            {
+                "id": "short-ep3-drama",
+                "title": "Watch What Happens During a Police Confrontation (No Cameras)",
+                "youtubeId": "XLsqSJsLLC8",
+            },
+            {
+                "id": "short-ic-s01",
+                "title": "How Police Body Cameras Actually Work",
+                "youtubeId": "vwX5PrSJ5tk",
+            },
+        ],
+    },
     "info-corner-police-body-cameras": {
         "episodeNumber": 0,
         "publishedAt": "2026-12-26",
@@ -105,6 +134,8 @@ def parse_exhibits(section: str, exhibit_dir: str) -> list[dict]:
         title_line = chunk.split("\n", 1)[0].strip()
         if exhibit_dir == "ep2" and re.search(r"Exhibit A\b", title_line):
             continue  # watermarked Exhibit A intentionally omitted
+        if exhibit_dir == "ep3" and re.search(r"Exhibit\s+[HM]\b", title_line):
+            continue  # faces of private individuals — held back
 
         file_m = re.search(r"\*\*File:\*\*\s*`([^`]+)`", chunk)
         label_m = re.search(r"\*\*Label:\*\*\s*(.+)", chunk)
@@ -125,8 +156,8 @@ def parse_exhibits(section: str, exhibit_dir: str) -> list[dict]:
             raise FileNotFoundError(image)
 
         label_text = label_m.group(1).strip()
-        letter_m = re.match(r"Exhibit\s+([A-Z]\d*)\b", title_line) or re.match(
-            r"Exhibit\s+([A-Z]\d*)\b", label_text
+        letter_m = re.match(r"Exhibit\s+([A-Z]+\d*)\b", title_line) or re.match(
+            r"Exhibit\s+([A-Z]+\d*)\b", label_text
         )
         if letter_m:
             exhibit_label = f"EXHIBIT {letter_m.group(1)}"
@@ -153,7 +184,11 @@ def parse_body(body: str, cfg: dict) -> list[dict]:
     text = body.lstrip()
     text = re.sub(r"^# .+\n+", "", text)
     text = re.sub(r"^\*\*Slug:\*\*.+\n+", "", text)
+    text = re.sub(r"^\*\*By:\*\*.+\n+", "", text)
+    text = re.sub(r"^\*\*Released:\*\*.+\n+", "", text)
+    text = re.sub(r"^\*\*Watch on YouTube:\*\*.+\n+", "", text)
     text = re.sub(r"^\*\*Summary:\*\*.+\n+", "", text)
+    text = re.sub(r"\n## Verification note[\s\S]*$", "\n", text)
     text = text.replace(
         "Action movies use fictional characters, not real people.",
         "Action movies use invented characters, not real people.",

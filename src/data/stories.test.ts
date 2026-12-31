@@ -15,7 +15,15 @@ import {
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
 const FORBIDDEN = [/\bLIVE\b/, /\bweekly\b/i, /\bseasons?\b/i, /\bfictional\b/i]
-const LIVE_ONLY = new Set(['vrpcV_dSm4w', 'TvFvB1MDBlk', 'ozKXCUQBck4', 'ptCdeJse_vA'])
+const LIVE_ONLY = new Set([
+  'vrpcV_dSm4w',
+  'TvFvB1MDBlk',
+  'ozKXCUQBck4',
+  'ptCdeJse_vA',
+  'gSf7p-2vXdM',
+  'XLsqSJsLLC8',
+  'vwX5PrSJ5tk',
+])
 const PRIVATE_OR_SCHEDULED = [
   'feVhpdCBv94',
   'U9Fdm-lc_bU',
@@ -40,20 +48,26 @@ function collectStrings(value: unknown, bucket: string[] = []): string[] {
 }
 
 describe('Yaad Court stories content', () => {
-  it('ships Brandon Pruitt’s three complete episode breakdown stories', () => {
+  it('ships Brandon Pruitt’s complete episode breakdown stories', () => {
     expect(STORIES.map((story) => story.slug)).toEqual([
       'ep1-rural-school-bus-programme',
       'ep2-cham-im-done-protest-or-line-too-far',
+      'ep3-police-killings-safer-jamaica',
       'info-corner-police-body-cameras',
     ])
     expect(getStoryByEpisodeNumber(1)?.youtubeVideoId).toBe('vrpcV_dSm4w')
     expect(getStoryByEpisodeNumber(2)?.youtubeVideoId).toBe('ozKXCUQBck4')
+    expect(getStoryByEpisodeNumber(3)?.youtubeVideoId).toBe('gSf7p-2vXdM')
     expect(getStoryByYoutubeId('ptCdeJse_vA')?.slug).toBe(
       'info-corner-police-body-cameras',
     )
     expect(getStoryBySlug('ep1-rural-school-bus-programme')?.shorts[0]?.youtubeId).toBe(
       'TvFvB1MDBlk',
     )
+    expect(getStoryBySlug('ep3-police-killings-safer-jamaica')?.shorts.map((s) => s.youtubeId)).toEqual(
+      ['XLsqSJsLLC8', 'vwX5PrSJ5tk'],
+    )
+    expect(getPublishedStories()[0]?.slug).toBe('ep3-police-killings-safer-jamaica')
   })
 
   it('keeps story copy free of LIVE, weekly, season, and fictional wording', () => {
@@ -63,7 +77,7 @@ describe('Yaad Court stories content', () => {
     }
   })
 
-  it('embeds only the four verified LIVE public YouTube IDs', () => {
+  it('embeds only the verified LIVE public YouTube IDs', () => {
     const knownIds = new Set(VIDEOS.map((video) => video.youtubeId))
     const embedded = new Set<string>()
     for (const story of STORIES) {
@@ -116,7 +130,46 @@ describe('Yaad Court stories content', () => {
         }
       }
     }
-    expect(exhibitCount).toBe(24)
+    expect(exhibitCount).toBe(40)
+  })
+
+  it('publishes EP3 with 478 murders and without Exhibits H/M or the unverified 487 figure', () => {
+    const ep3 = getStoryBySlug('ep3-police-killings-safer-jamaica')
+    expect(ep3).toBeTruthy()
+    expect(ep3?.title).toBe('271 Killed by Police — Is This Really a Safer Jamaica?')
+    expect(ep3?.author).toBe('Brandon Pruitt')
+    expect(ep3?.youtubeVideoId).toBe('gSf7p-2vXdM')
+    const corpus = collectStrings(ep3).join('\n')
+    expect(corpus).toMatch(/\b478\b/)
+    expect(corpus).not.toMatch(/\b487\b/)
+    expect(corpus).not.toMatch(/\/workspace\//)
+    expect(corpus).not.toMatch(/Legal Counsel/)
+    expect(corpus).not.toMatch(/Verification note/)
+    const exhibits = ep3?.blocks.find((block) => block.type === 'exhibits')
+    expect(exhibits?.type).toBe('exhibits')
+    if (exhibits?.type === 'exhibits') {
+      expect(exhibits.items).toHaveLength(16)
+      expect(exhibits.items.map((item) => item.label)).toEqual([
+        'EXHIBIT A',
+        'EXHIBIT B',
+        'EXHIBIT C',
+        'EXHIBIT D',
+        'EXHIBIT E',
+        'EXHIBIT F',
+        'EXHIBIT G',
+        'EXHIBIT I',
+        'EXHIBIT I2',
+        'EXHIBIT J',
+        'EXHIBIT K',
+        'EXHIBIT L',
+        'EXHIBIT N',
+        'EXHIBIT O',
+        'EXHIBIT P',
+        'EXHIBIT IC',
+      ])
+      expect(exhibits.items.some((item) => item.label === 'EXHIBIT H')).toBe(false)
+      expect(exhibits.items.some((item) => item.label === 'EXHIBIT M')).toBe(false)
+    }
   })
 
   it('documents the publishing workflow', () => {
@@ -141,8 +194,8 @@ describe('Yaad Court stories content', () => {
     expect(collectStrings(STORIES).join('\n')).not.toMatch(/Yaad Court Info Corner host/i)
   })
 
-  it('bylines all three published stories as Brandon Pruitt', () => {
-    expect(STORIES).toHaveLength(3)
+  it('bylines all published stories as Brandon Pruitt', () => {
+    expect(STORIES).toHaveLength(4)
     for (const story of STORIES) {
       expect(story.author).toBe('Brandon Pruitt')
       expect(getStoryAuthor(story)).toBe('Brandon Pruitt')

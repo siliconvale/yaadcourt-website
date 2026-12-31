@@ -34,6 +34,7 @@ const requiredRoutes = [
   'stories/index.html',
   'stories/ep1-rural-school-bus-programme/index.html',
   'stories/ep2-cham-im-done-protest-or-line-too-far/index.html',
+  'stories/ep3-police-killings-safer-jamaica/index.html',
   'stories/info-corner-police-body-cameras/index.html',
 ]
 
@@ -92,6 +93,7 @@ if (!existsSync(resolve(distDir, 'sitemap.xml'))) {
     'https://yaadcourt.com/stories',
     'https://yaadcourt.com/stories/ep1-rural-school-bus-programme',
     'https://yaadcourt.com/stories/ep2-cham-im-done-protest-or-line-too-far',
+    'https://yaadcourt.com/stories/ep3-police-killings-safer-jamaica',
     'https://yaadcourt.com/stories/info-corner-police-body-cameras',
   ]) {
     if (!sitemap.includes(`<loc>${needle}</loc>`)) {

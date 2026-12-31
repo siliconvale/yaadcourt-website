@@ -109,6 +109,15 @@ export const SOCIALS: SocialDestination[] = [
 
 export const VIDEOS: PlayableVideo[] = [
   {
+    id: 'ep-3',
+    kind: 'episode',
+    label: 'EP 3',
+    title: '271 Killed by Police — Is This Really a Safer Jamaica?',
+    youtubeId: 'gSf7p-2vXdM',
+    thumbnail: '/assets/gSf7p-2vXdM_maxresdefault.jpg',
+    featured: true,
+  },
+  {
     id: 'ep-2',
     kind: 'episode',
     label: 'EP 2',
@@ -117,7 +126,6 @@ export const VIDEOS: PlayableVideo[] = [
     runtime: '21:06',
     youtubeId: 'ozKXCUQBck4',
     thumbnail: '/assets/ozKXCUQBck4_maxresdefault.jpg',
-    featured: true,
   },
   {
     id: 'ep-1',
@@ -138,6 +146,22 @@ export const VIDEOS: PlayableVideo[] = [
     premiereNote: 'Premieres Dec 26 · 6:00 PM JA',
   },
   {
+    id: 'short-ep3-drama',
+    kind: 'short',
+    label: 'Short',
+    title: 'Watch What Happens During a Police Confrontation (No Cameras)',
+    youtubeId: 'XLsqSJsLLC8',
+    thumbnail: '/assets/XLsqSJsLLC8_maxresdefault.jpg',
+  },
+  {
+    id: 'short-ic-s01',
+    kind: 'short',
+    label: 'Short',
+    title: 'How Police Body Cameras Actually Work',
+    youtubeId: 'vwX5PrSJ5tk',
+    thumbnail: '/assets/vwX5PrSJ5tk_maxresdefault.jpg',
+  },
+  {
     id: 'short-bus',
     kind: 'short',
     label: 'Short',
@@ -148,12 +172,6 @@ export const VIDEOS: PlayableVideo[] = [
 ]
 
 export const DOCKET: DocketItem[] = [
-  {
-    id: 'ep-3',
-    label: 'EP 3',
-    title: '271 Killed by Police: Is This Really a Safer Jamaica?',
-    airs: 'Sun, Dec 27 · 6:00 PM JA',
-  },
   {
     id: 'ep-4',
     label: 'EP 4',
