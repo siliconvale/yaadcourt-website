@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { CastShowcase } from './components/CastShowcase'
 import { CinemaModal } from './components/CinemaModal'
 import { Courtroom } from './components/Courtroom'
+import { CreditsPageView } from './components/CreditsPage'
 import { EpisodeGuide } from './components/EpisodeGuide'
 import { ExhibitLightbox } from './components/ExhibitLightbox'
 import { FollowPage } from './components/FollowPage'
@@ -15,11 +16,13 @@ import { SubscribeErrorBoundary } from './components/SubscribeErrorBoundary'
 import { SubscribePopup } from './components/SubscribePopup'
 import type { PlayableVideo } from './data/content'
 import { getFeaturedVideo } from './data/content'
+import { getCreditsPageBySlug } from './data/credits'
 import type { StoryExhibit } from './data/stories'
 import { getStoryBySlug } from './data/stories'
 import { usePathname } from './hooks/usePathname'
 import {
   applyClientSeo,
+  creditsSeo,
   followSeo,
   homeSeo,
   storiesIndexSeo,
@@ -27,6 +30,7 @@ import {
   storySeo,
 } from './lib/seo'
 import {
+  getCreditsSlugFromPath,
   getStorySlugFromPath,
   isFollowPath,
   isStoriesIndexPath,
@@ -43,6 +47,9 @@ export default function App({ initialPath = '/' }: AppProps) {
   const storySlug = getStorySlugFromPath(pathname)
   const story = storySlug ? getStoryBySlug(storySlug) : undefined
   const onStory = Boolean(storySlug)
+  const creditsSlug = getCreditsSlugFromPath(pathname)
+  const creditsPage = creditsSlug ? getCreditsPageBySlug(creditsSlug) : undefined
+  const onCredits = Boolean(creditsPage)
   const featured = getFeaturedVideo()
   const [activeVideo, setActiveVideo] = useState<PlayableVideo | null>(null)
   const [lightbox, setLightbox] = useState<{
@@ -89,17 +96,20 @@ export default function App({ initialPath = '/' }: AppProps) {
     let seo = homeSeo()
     if (onFollow) seo = followSeo()
     else if (onStoriesIndex) seo = storiesIndexSeo()
+    else if (creditsPage) seo = creditsSeo(creditsPage)
     else if (story) seo = storySeo(story)
     else if (onStory) seo = storyNotFoundSeo()
 
     applyClientSeo(seo)
-  }, [onFollow, onStoriesIndex, onStory, story])
+  }, [creditsPage, onFollow, onStoriesIndex, onStory, story])
 
   let mainContent: ReactNode
   if (onFollow) {
     mainContent = <FollowPage />
   } else if (onStoriesIndex) {
     mainContent = <StoriesIndex />
+  } else if (onCredits && creditsPage) {
+    mainContent = <CreditsPageView page={creditsPage} />
   } else if (onStory) {
     mainContent = story ? (
       <StoryPage story={story} onOpenExhibit={openExhibit} />
@@ -126,7 +136,7 @@ export default function App({ initialPath = '/' }: AppProps) {
         <NavBar
           mobileOpen={mobileNavOpen}
           onMobileOpenChange={setMobileNavOpen}
-          overlayHero={!onFollow && !onStoriesIndex && !onStory}
+          overlayHero={!onFollow && !onStoriesIndex && !onStory && !onCredits}
         />
         <main className="min-w-0 overflow-x-clip">
           {mainContent}

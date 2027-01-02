@@ -1,6 +1,7 @@
 import { renderToString } from 'react-dom/server'
 import App from './App'
 import {
+  creditsSeo,
   followSeo,
   homeSeo,
   seoHeadTags,
@@ -9,18 +10,25 @@ import {
   type RouteSeo,
 } from './lib/seo'
 import {
+  getCreditsSlugFromPath,
   getStorySlugFromPath,
   isFollowPath,
   isStoriesIndexPath,
   normalizePath,
   resolveInitialPath,
 } from './lib/routing'
+import { getCreditsPageBySlug } from './data/credits'
 import { getStoryBySlug } from './data/stories'
 
 export function resolveSeo(url: string): RouteSeo {
   const path = normalizePath(url)
   if (isFollowPath(path)) return followSeo()
   if (isStoriesIndexPath(path)) return storiesIndexSeo()
+  const creditsSlug = getCreditsSlugFromPath(path)
+  if (creditsSlug) {
+    const creditsPage = getCreditsPageBySlug(creditsSlug)
+    if (creditsPage) return creditsSeo(creditsPage)
+  }
   const slug = getStorySlugFromPath(path)
   if (slug) {
     const story = getStoryBySlug(slug)
@@ -41,3 +49,4 @@ export function render(url: string): { html: string; head: string; path: string 
 }
 
 export { getPublishedStories } from './data/stories'
+export { listCreditsPaths } from './data/credits'

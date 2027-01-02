@@ -36,6 +36,7 @@ const requiredRoutes = [
   'stories/ep2-cham-im-done-protest-or-line-too-far/index.html',
   'stories/ep3-police-killings-safer-jamaica/index.html',
   'stories/info-corner-police-body-cameras/index.html',
+  'credits/episode-4/index.html',
 ]
 
 const errors = []
@@ -95,6 +96,7 @@ if (!existsSync(resolve(distDir, 'sitemap.xml'))) {
     'https://yaadcourt.com/stories/ep2-cham-im-done-protest-or-line-too-far',
     'https://yaadcourt.com/stories/ep3-police-killings-safer-jamaica',
     'https://yaadcourt.com/stories/info-corner-police-body-cameras',
+    'https://yaadcourt.com/credits/episode-4',
   ]) {
     if (!sitemap.includes(`<loc>${needle}</loc>`)) {
       errors.push(`sitemap.xml missing ${needle}`)
