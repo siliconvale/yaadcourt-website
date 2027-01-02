@@ -10,7 +10,9 @@ const templatePath = resolve(distDir, 'index.html')
 
 const SITE_ORIGIN = 'https://yaadcourt.com'
 
-const { render, getPublishedStories } = await import(pathToFileURL(serverEntry).href)
+const { render, getPublishedStories, listCreditsPaths } = await import(
+  pathToFileURL(serverEntry).href
+)
 
 const template = readFileSync(templatePath, 'utf-8')
 const stories = getPublishedStories()
@@ -20,6 +22,7 @@ const routes = [
   '/follow',
   '/stories',
   ...stories.map((story) => `/stories/${story.slug}`),
+  ...listCreditsPaths(),
 ]
 
 function stripManagedHead(html) {

@@ -162,9 +162,12 @@ describe('Yaad Court verified content integrity', () => {
     expect(getStorySlugFromPath('/stories/ep1-rural-school-bus-programme')).toBe(
       'ep1-rural-school-bus-programme',
     )
+    expect(normalizePath('/credits/episode-4')).toBe('/credits/episode-4')
+    expect(normalizePath('/credits/episode-4/')).toBe('/credits/episode-4')
     expect(NAV_LINKS.some((link) => link.href === '/stories' && link.label === 'Stories')).toBe(
       true,
     )
+    expect(NAV_LINKS.some((link) => link.href.includes('/credits'))).toBe(false)
   })
 
   it('ships Cloudflare Pages redirects without a catch-all SPA loop', () => {
@@ -269,7 +272,7 @@ describe('Yaad Court verified content integrity', () => {
       readFileSync(resolve(process.cwd(), 'package.json'), 'utf-8'),
     ) as { version: string }
 
-    expect(packageJson.version).toBe('1.1.6')
+    expect(packageJson.version).toBe('1.1.7')
     expect(SHOW.disclaimer).toContain('balanced, non-partisan commentary')
     expect(SHOW.credits).toContain('Desmond Campbell')
     expect(SHOW.schedule).toBe('Sundays & Thursdays · 6 PM JA')

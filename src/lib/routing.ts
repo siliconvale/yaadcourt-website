@@ -1,3 +1,4 @@
+import { getCreditsPageBySlug } from '../data/credits'
 import { getStoryBySlug } from '../data/stories'
 
 export type AppPath =
@@ -6,6 +7,7 @@ export type AppPath =
   | '/socials'
   | '/stories'
   | `/stories/${string}`
+  | `/credits/${string}`
 
 export function normalizePath(pathname: string): AppPath {
   const clean = pathname.replace(/\/+$/, '') || '/'
@@ -14,6 +16,10 @@ export function normalizePath(pathname: string): AppPath {
   if (clean.startsWith('/stories/')) {
     const slug = clean.slice('/stories/'.length)
     if (slug && !slug.includes('/')) return `/stories/${slug}`
+  }
+  if (clean.startsWith('/credits/')) {
+    const slug = clean.slice('/credits/'.length)
+    if (slug && !slug.includes('/')) return `/credits/${slug}`
   }
   return '/'
 }
@@ -36,6 +42,17 @@ export function getStorySlugFromPath(pathname: string): string | null {
 export function isStoryPath(pathname: string): boolean {
   const slug = getStorySlugFromPath(pathname)
   return Boolean(slug && getStoryBySlug(slug))
+}
+
+export function getCreditsSlugFromPath(pathname: string): string | null {
+  const path = normalizePath(pathname)
+  if (!path.startsWith('/credits/')) return null
+  return path.slice('/credits/'.length)
+}
+
+export function isCreditsPath(pathname: string): boolean {
+  const slug = getCreditsSlugFromPath(pathname)
+  return Boolean(slug && getCreditsPageBySlug(slug))
 }
 
 export function navigate(to: string): void {
@@ -73,7 +90,7 @@ export function homeSectionHref(sectionId: string): string {
 }
 
 export function listStaticPaths(): string[] {
-  return ['/', '/follow', '/stories']
+  return ['/', '/follow', '/stories', '/credits/episode-4']
 }
 
 export function resolveInitialPath(url?: string): string {

@@ -1,3 +1,4 @@
+import type { CreditsPage } from '../data/credits'
 import type { Story } from '../data/stories'
 import { SITE_ORIGIN, storyAuthorJsonLd } from '../data/stories'
 import { SHOW, SOCIALS } from '../data/content'
@@ -248,6 +249,28 @@ export function storyNotFoundSeo(): RouteSeo {
     ogType: 'website',
     ogImage: DEFAULT_IMAGE,
     jsonLd: [],
+  }
+}
+
+export function creditsSeo(page: CreditsPage): RouteSeo {
+  const path = page.path
+  return {
+    path,
+    title: page.seoTitle,
+    description: page.seoDescription,
+    canonical: absoluteUrl(path),
+    ogType: 'website',
+    ogImage: DEFAULT_IMAGE,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: page.seoTitle,
+        description: page.seoDescription,
+        url: absoluteUrl(path),
+        isPartOf: { '@type': 'WebSite', name: SHOW.title, url: absoluteUrl('/') },
+      },
+    ],
   }
 }
 
